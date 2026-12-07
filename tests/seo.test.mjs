@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { legacyArticles } from '../cloudflare/blog-redirect.mjs';
 
 const origin = 'https://www.sujeetkhadka.com.np';
@@ -23,6 +24,27 @@ function graph(html) {
 }
 const stories = Object.values(legacyArticles).map(slug => ({ path:`blog/${slug}/index.html`, url:`${origin}/blog/${slug}/` }));
 const pages = [{ path:'index.html', url:`${origin}/` }, { path:'blog/index.html', url:`${origin}/blog/` }, ...stories];
+
+test('homepage social cards use the local hero preview with accurate dimensions, format and accessible text', () => {
+  const html = read('index.html');
+  const imageUrl = new URL(meta(html, 'og:image'));
+  assert.equal(imageUrl.origin, origin);
+  assert.equal(imageUrl.pathname, '/assets/images/portfolio-open-graph.png');
+  assert.equal(meta(html, 'twitter:card'), 'summary_large_image');
+  assert.equal(meta(html, 'twitter:image'), imageUrl.href);
+  const image = readFileSync(new URL(`..${imageUrl.pathname}`, import.meta.url));
+  assert.deepEqual([...image.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
+  assert.equal(image.toString('ascii', 12, 16), 'IHDR');
+  assert.equal(image.readUInt32BE(16), 1200);
+  assert.equal(image.readUInt32BE(20), 630);
+  assert.equal(meta(html, 'og:image:width'), '1200');
+  assert.equal(meta(html, 'og:image:height'), '630');
+  assert.equal(meta(html, 'og:image:type'), 'image/png');
+  assert.equal(imageUrl.searchParams.get('v'), createHash('sha256').update(image).digest('hex').slice(0, 12));
+  const alt = meta(html, 'og:image:alt');
+  assert.equal(meta(html, 'twitter:image:alt'), alt);
+  assert.match(alt, /Sujeet Khadka.*Clearer mobile experiences.*www\.sujeetkhadka\.com\.np/);
+});
 
 test('the homepage and articles identify the same real person and profile without duplicate identities', () => {
   const homepage = read('index.html'), entities = graph(homepage);

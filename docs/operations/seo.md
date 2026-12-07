@@ -16,6 +16,22 @@ Titles, descriptions, share metadata, visible identity and static JSON-LD must a
 
 Keep descriptive native links to project evidence. Only canonical, indexable maintained pages belong in `sitemap.xml`; advance `lastmod` for substantive page changes. Login, retired aliases and raw duplicate source files are excluded. Do not block a source path in robots if Google needs to fetch its noindex header. Prepared source/header rules are documented in [security](../../cloudflare/SECURITY.md) and need Worker deployment.
 
+## Homepage social preview
+
+The homepage's Open Graph and X/Twitter large-image cards share the static, publicly fetchable [hero preview](../../assets/images/portfolio-open-graph.png). It is a 1200 × 630 PNG with the homepage's monochrome hero copy, landscape, typography and portrait, plus the canonical website address in the bottom-right. The image address is visible text, not a separately clickable link; the shared card leads to the canonical homepage through `og:url`. Dynamic availability and assistant controls are omitted from the image. The live hero, person/schema portrait and article-specific images are unchanged.
+
+[The preview generator](../../scripts/build-social-preview.mjs) renders the current hero markup and local styles/assets in headless Chromium, checks that the content fits, and writes the PNG. It serves a temporary loopback-only document, runs no site scripts and contacts no live services. No public preview HTML route or runtime image service is needed. After intended hero copy/art/style changes, regenerate and visually inspect the PNG before updating its content version:
+
+```powershell
+node scripts/build-social-preview.mjs
+node scripts/version-public-media.mjs
+node scripts/build-critical-styles.mjs
+node --test tests/seo.test.mjs
+node scripts/verify-project.mjs
+```
+
+Use `--browser <absolute Chromium executable>` or `CHROME_PATH` if the installed browser is not detected. Rendering needs Node's built-in WebSocket support and a local Chromium browser, not a package install. The checked-in PNG is what crawlers fetch; they do not run the generator. Keep both image URLs, image alternative text, MIME type and dimensions synchronized. Content-versioned URLs help refreshed crawls, but social platforms may keep older cards until they recrawl. After authorized publication, verify the public image returns HTTP 200 with `image/png` and inspect a platform preview; local checks do not verify platform caches.
+
 ## Search Console workflow
 
 1. Select the www URL-prefix property `https://www.sujeetkhadka.com.np/` or a verified Domain property. A non-www URL-prefix property does not cover www. The owner's www property and successful 11-page sitemap discovery are recorded in [status](../status.md).
