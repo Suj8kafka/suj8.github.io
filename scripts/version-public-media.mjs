@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 // Run after replacing public images/fonts, then regenerate critical styles.
 // Content versions let the browser safely keep an asset across site releases.
-const files = ['index.html', 'assets/css/site.css', 'assets/css/secondary-fonts.css'];
+const files = ['index.html', 'v0.1/index.html', 'assets/css/site.css', 'assets/css/secondary-fonts.css', 'assets/css/portfolio-edition.css'];
 for (const file of files) {
   const source = readFileSync(file, 'utf8');
   const updated = source.replace(/(?:assets\/(?:images|fonts)\/|\.\.\/fonts\/)[\w./% -]+?\.(?:webp|png|jpe?g|svg|woff2|ttf)(?:\?v=[\w.-]+)?/g, url => {

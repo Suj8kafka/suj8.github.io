@@ -256,25 +256,31 @@ test('progress is native, independent of downloads, monotonic and cancelled on s
   assert.equal(page.fill.style.transform, 'scaleX(1)');
 });
 
-test('first visits use staggered glyph motion that settles before the fresh handwriting', () => {
+test('first visits use one restrained blur transition with a clear hold before fresh handwriting', () => {
   for (const compact of [false, true]) {
     const page = preview({ compact, handwriting: true });
     assert.equal(page.loader.dataset.effects, 'full');
-    const glyphs = page.wordAnimations.filter(animation => animation.options.delay !== undefined);
-    assert.equal(glyphs.length, 5);
-    assert.deepEqual(glyphs.map(animation => animation.options.delay), [0, 22, 44, 66, 88]);
-    assert.ok(glyphs.every(animation => animation.keyframes.some(frame => frame.opacity === 1 && frame.transform.includes('translateY(0)'))));
+    const motions = page.wordAnimations.filter(animation => animation.keyframes.some(frame => frame.filter));
+    assert.equal(motions.length, 1, 'Animate the complete word once');
+    const motion = motions[0];
+    assert.equal(motion.options.duration, compact ? 700 : 940);
+    const hold = motion.keyframes.filter(frame => frame.opacity === 1 && frame.filter === 'blur(0px)');
+    assert.equal(hold.length, 2); assert.ok(hold[1].offset - hold[0].offset >= .5, 'Keep a clear reading hold');
+    assert.ok(motion.keyframes.every(frame => !/rotate|scale/.test(frame.transform)), 'The type never bounces or rotates');
     for (const delay of [compact ? 700 : 940, compact ? 700 : 940, compact ? 700 : 940, compact ? 700 : 940, compact ? 770 : 960]) page.advance(delay);
     assert.equal(page.word.written, true);
-    assert.ok(glyphs.every(animation => animation.cancelled));
+    assert.equal(motion.cancelled, true);
+    assert.equal(page.wordAnimations.some(animation => !animation.cancelled && animation.keyframes.some(frame => frame.filter)), false,
+      'Handwriting remains sharp instead of inheriting the previous blur');
   }
 });
 
-test('returning visits and constrained devices avoid elaborate glyph motion', () => {
+test('returning visits and constrained devices avoid blur and elaborate motion', () => {
   for (const options of [{ returning: true }, { constrained: true }, { returning: true, compact: true }]) {
     const page = preview({ ...options, handwriting: true });
     assert.equal(page.loader.dataset.effects, 'light');
     assert.equal(page.wordAnimations.some(animation => animation.options.delay !== undefined), false);
+    assert.equal(page.wordAnimations.some(animation => animation.keyframes.some(frame => frame.filter)), false);
     page.skip.dispatch('click');
     assert.ok(page.wordAnimations.every(animation => animation.cancelled));
   }

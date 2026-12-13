@@ -3,6 +3,7 @@ import { applyAssetCache } from './asset-cache.mjs';
 import { displayBootstrapCsp, loaderBootstrapCsp, welcomeControllerCsp } from './display-bootstrap-csp.mjs';
 // Keep cached HTML from the last shipped welcome release usable during rollout.
 const previousLoaderBootstrapCsp = "'sha256-UmF9RinsmpDBLghdmuTIg7K4sgX/cJomSsTo/AbElyg='";
+const previousWelcomeControllerCsp = "'sha256-gI7tXPVkwIT+S1ZoTJOHzjZZ17vzmSjZ15I6H6wBSJA='";
 export const securityHeaders = {
   "Content-Security-Policy": [
     "default-src 'self'",
@@ -10,7 +11,7 @@ export const securityHeaders = {
     "object-src 'none'",
     "frame-ancestors 'none'",
     "form-action 'self'",
-    `script-src 'self' ${displayBootstrapCsp} ${loaderBootstrapCsp} ${welcomeControllerCsp} ${previousLoaderBootstrapCsp} 'sha256-jYHg7tXSuuVUqjy+JeRT8vyG97+Spkw5IFHdQEBbmrw=' https://www.googletagmanager.com https://www.gstatic.com https://static.cloudflareinsights.com https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js`,
+    `script-src 'self' ${displayBootstrapCsp} ${loaderBootstrapCsp} ${welcomeControllerCsp} ${previousLoaderBootstrapCsp} ${previousWelcomeControllerCsp} 'sha256-jYHg7tXSuuVUqjy+JeRT8vyG97+Spkw5IFHdQEBbmrw=' https://www.googletagmanager.com https://www.gstatic.com https://static.cloudflareinsights.com https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js`,
     // Inline styles are used by animations, particles.js and the noscript loader fallback.
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com",

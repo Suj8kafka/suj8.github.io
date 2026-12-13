@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { findFooterStop, planFooterRoute, placeFooterBubble } from '../assets/js/footer-character-route.js';
+import { findFooterStop, planFooterRoute, placeFooterBubble, planFooterGrab, footerGrabHand } from '../assets/js/footer-character-route.js';
 
 test('routes use a direct path in clear space and go around protected controls', () => {
   const args = { from: { x: 50, y: 150 }, to: { x: 450, y: 150 }, width: 500, height: 300, radius: 20 };
@@ -24,6 +24,24 @@ test('unreachable or obstructed endpoints return no route instead of crossing co
   const args = { from: { x: 50, y: 150 }, to: { x: 450, y: 150 }, width: 500, height: 300 };
   assert.deepEqual(planFooterRoute({ ...args, obstacles: [{ left: 200, right: 300, top: 0, bottom: 300 }] }), []);
   assert.deepEqual(planFooterRoute({ ...args, obstacles: [{ left: 0, right: 80, top: 0, bottom: 300 }] }), []);
+});
+
+test('the approach routes around controls and stops within hand reach of the logo', () => {
+  const control = { left: 170, right: 225, top: 90, bottom: 240 };
+  const target = { x: 350, y: 130 };
+  const plan = planFooterGrab({ from: { x: 80, y: 190 }, target, size: 112, width: 500, height: 320,
+    obstacles: [control], solid: [control], canRun: true });
+  assert.ok(plan.route.length > 2, 'The run detours around the control');
+  assert.deepEqual(plan.route.at(-1), plan.start);
+  assert.deepEqual(footerGrabHand(plan.contact, plan.facing, plan.size), target);
+});
+
+test('an approach toward the edge cannot claim hand contact outside the standing area', () => {
+  const plan = planFooterGrab({ from: { x: 260, y: 200 }, target: { x: 3, y: 25 }, size: 152,
+    width: 480, height: 320, obstacles: [], solid: [], canRun: true });
+  assert.ok(plan.route.length > 1);
+  assert.ok(plan.start.x < 260);
+  assert.equal(plan.contact, undefined);
 });
 
 test('standing stops fit within the footer and leave occupied content clear', () => {

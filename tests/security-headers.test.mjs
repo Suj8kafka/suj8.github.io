@@ -101,10 +101,12 @@ test('preserved source websites download as non-crawlable text while other downl
   } finally { globalThis.fetch = originalFetch; }
 });
 
-test('the prepared policy also allows the last shipped head bootstrap for cached HTML', () => {
+test('the prepared policy also allows the shipped welcome scripts for cached HTML', () => {
   const bootstrap = JSON.parse(readFileSync(new URL('./fixtures/loader-bootstrap-20261125.json', import.meta.url), 'utf8')).source;
   const hash = createHash('sha256').update(bootstrap).digest('base64');
-  assert.ok(securityHeaders['Content-Security-Policy'].includes(`'sha256-${hash}'`));
+  const scripts = securityHeaders['Content-Security-Policy'].split('; ').find(rule => rule.startsWith('script-src ')).split(' ');
+  assert.ok(scripts.includes(`'sha256-${hash}'`));
+  assert.ok(scripts.includes("'sha256-gI7tXPVkwIT+S1ZoTJOHzjZZ17vzmSjZ15I6H6wBSJA='"));
 });
 
 test('Cloudflare edge-injected analytics can load and report through its specific origins', () => {

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createVisitorPanel } from '../assets/js/visitor-panel.js';
 
 function usage() {
@@ -44,6 +45,17 @@ function harness(fetch) {
   return { get, document, window, controller, trafficStats, usageStats, lists, timers, setTime(value) { now = value; } };
 }
 const flush = () => new Promise(resolve => setImmediate(resolve));
+
+test('the country chart stays short, scrollable and keyboard focusable inside the sidebar', () => {
+  const css = readFileSync(new URL('../assets/css/site.css', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(css, /\.presence-panel-content\s*\{[^}]*\boverflow:\s*auto\b/);
+  const chartRule = css.match(/\.country-chart\s*\{([^}]*)\}/)?.[1] ?? '';
+  assert.match(chartRule, /max-block-size:\s*10rem\b/);
+  assert.match(chartRule, /overflow-y:\s*auto\b/);
+  assert.match(chartRule, /scrollbar-width:\s*thin\b/);
+  assert.match(html, /class="country-chart"[^>]*\btabindex="0"/);
+});
 
 test('sidebar opens without Firebase and loads independently labelled traffic and usage reports', async () => {
   let calls = 0;

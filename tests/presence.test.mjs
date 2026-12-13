@@ -27,6 +27,7 @@ function browser({ resolveLocation = false, uid = 'window-id', denyWrites = fals
   const dot = { dataset: {} };
   const elements = [];
   function element(tagName) {
+    const descendants = new Map();
     const node = {
       tagName, children: [], dataset: {}, className: '', attributes: {},
       classList: { add() {}, remove() {} },
@@ -34,7 +35,10 @@ function browser({ resolveLocation = false, uid = 'window-id', denyWrites = fals
       addEventListener() {}, removeEventListener() {},
       setAttribute(name, value) { this.attributes[name] = value; },
       append(...nodes) { this.children.push(...nodes); },
-      querySelector() { return this.label ||= element('span'); },
+      querySelector(selector) {
+        if (!descendants.has(selector)) descendants.set(selector, element('span'));
+        return descendants.get(selector);
+      },
       remove() { this.removed = true; }
     };
     Object.defineProperty(node, 'innerHTML', { set() { this.children = []; } });
@@ -256,6 +260,20 @@ test('disconnects and denied reads replace cached visitor rows with an honest st
   assert.equal(page.label.textContent, 'Live presence unavailable', 'A transport reconnect cannot repair a cancelled read subscription');
   page.errors.get('analytics/countries')(new Error('PERMISSION_DENIED'));
   assert.equal(page.countryChart.textContent, 'Country visits are temporarily unavailable.');
+});
+
+test('the country chart displays every country in descending visit order', async () => {
+  const page = browser();
+  await flush();
+  const update = page.listeners.get('analytics/countries');
+  update(snapshot(Object.fromEntries(Array.from({ length: 14 }, (_, index) => [`Country ${index + 1}`, index + 1]))));
+  assert.equal(page.countryChart.children.length, 14);
+  assert.deepEqual(page.countryChart.children.map(row => row.querySelector('strong').textContent),
+    [14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]);
+  assert.equal(page.countryChart.children[0].querySelector('.country-chart-name').textContent, 'Country 14');
+  assert.equal(page.countryChart.children.at(-1).querySelector('.country-chart-name').textContent, 'Country 1');
+  update(snapshot({ Nepal: 2, Japan: 1 }));
+  assert.equal(page.countryChart.children.length, 2);
 });
 
 test('visitor expiry is scheduled once at the stale boundary without render polling', async () => {

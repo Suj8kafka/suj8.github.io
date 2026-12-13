@@ -11,10 +11,13 @@ The canonical host is `https://www.sujeetkhadka.com.np`. Keep the non-www redire
 | Name, role, location, selected work, contact | `/` |
 | Authored design notes and case-study catalogue | `/blog/` |
 | A particular project/design problem | Its distinct `/blog/<slug>/` article |
+| Independent Carrom Karrom research preprint | `/research/` |
 
 Titles, descriptions, share metadata, visible identity and static JSON-LD must agree. The homepage's `Person`, `WebSite` and `ProfilePage` share coherent IDs. Articles use the same person ID, linked bylines, appropriate project images, breadcrumbs and visible/schema revision dates. Do not invent original publication dates. Structured data describes visible content; it does not guarantee a rich result, recommendation or first position.
 
 Keep descriptive native links to project evidence. Only canonical, indexable maintained pages belong in `sitemap.xml`; advance `lastmod` for substantive page changes. Login, retired aliases and raw duplicate source files are excluded. Do not block a source path in robots if Google needs to fetch its noindex header. Prepared source/header rules are documented in [security](../../cloudflare/SECURITY.md) and need Worker deployment.
+
+The [research page](../../research/index.html) links directly to the preprint PDF in the same directory and to the version-specific Zenodo DOI. Use the registry's publication date for the visible citation date and `citation_publication_date`. Keep the visible title, author and full abstract aligned with the paper. The `citation_pdf_url` must be the absolute public PDF URL on the canonical host. After publication, verify that the research page and PDF return HTTP 200 and allow crawling. Actual Scholar inclusion is verified by searching Scholar for the exact title. [Google Scholar inclusion guidelines](https://scholar.google.com/intl/en/scholar/inclusion.html)
 
 ## Homepage social preview
 

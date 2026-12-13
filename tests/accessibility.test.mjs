@@ -63,9 +63,9 @@ test('every homepage image explicitly declares a meaningful or decorative altern
     assert.equal(typeof image.alt, 'string', `Missing alt: ${image.src}`);
     if (image.alt === '') {
       if (source.startsWith('assets/images/footer/')) {
-        assert.match(source, /^assets\/images\/footer\/sujeet-(?:footer-gestures|overhead-walk)\.webp\?v=[a-f0-9]+$/);
+        assert.match(source, /^assets\/images\/footer\/sujeet-(?:footer-gestures|overhead-walk|figma-action)\.webp\?v=[a-f0-9]+$/);
         assert.equal(image['aria-hidden'], 'true');
-        assert.match(image.class, /\bfooter-character-(?:overhead-)?sheet\b/);
+        assert.match(image.class, /\bfooter-character-(?:(?:overhead|action)-)?sheet\b/);
       } else assert.match(source, /^assets\/images\/tool-icons\//);
     } else assert.ok(image.alt.trim().length > 5, `Unhelpful alt: ${image.src}`);
   }

@@ -71,6 +71,79 @@ export function findFooterStop({ target, width, height, obstacles, preferredHeig
   return best;
 }
 
+export function footerGrabHand(position, facing, size, hand = { x: .11, y: -.76 }) {
+  return { x: position.x + facing * size * hand.x, y: position.y + size * hand.y };
+}
+
+// Side-view travel needs room for the whole sprite above its foot anchor.
+export function planFooterSideRoute({ from, to, width, height, obstacles, size, baseline }) {
+  const side = size * .48, above = size * baseline, below = 3;
+  const shift = point => ({ x: point.x - side, y: point.y - above });
+  const blocks = obstacles.map(rect => ({ left: rect.left - 2 * side, right: rect.right,
+    top: rect.top - above - below, bottom: rect.bottom }));
+  return planFooterRoute({ from: shift(from), to: shift(to), width: width - 2 * side,
+    height: height - above - below, radius: 0, obstacles: blocks })
+    .map(point => ({ x: point.x + side, y: point.y + above }));
+}
+
+export function planFooterSideGrab({ from, target, size, width, height, obstacles, baseline, hand, fixedSize }) {
+  const toward = target.x < from.x ? -1 : 1;
+  const sizes = fixedSize ? [size] : [...new Set([Math.min(size, 152), Math.min(size, 130), Math.min(size, 104), Math.min(size, 80)])];
+  for (const poseSize of sizes) {
+    for (const facing of [toward, -toward]) {
+      const offset = footerGrabHand({ x: 0, y: 0 }, facing, poseSize, hand);
+      const contact = { x: target.x - offset.x, y: target.y - offset.y };
+      const route = planFooterSideRoute({ from, to: contact, width, height, obstacles, size: poseSize, baseline });
+      if (route.length) return { route, start: contact, contact, facing, size: poseSize, side: true };
+    }
+  }
+  // Get as close as the full-size silhouette allows near a footer boundary.
+  const poseSize = sizes.at(-1);
+  const edge = poseSize * .48, top = poseSize * baseline;
+  const offset = footerGrabHand({ x: 0, y: 0 }, toward, poseSize, hand);
+  for (const [dx, dy] of [[0, 0], [40, 0], [-40, 0], [0, 44], [0, -44], [0, 88], [0, -88]]) {
+    const start = {
+      x: Math.max(edge, Math.min(width - edge, target.x - offset.x + dx)),
+      y: Math.max(top, Math.min(height - 3, target.y - offset.y + dy))
+    };
+    if (distance(from, start) < 24 || distance(start, target) >= distance(from, target)) continue;
+    const route = planFooterSideRoute({ from, to: start, width, height, obstacles, size: poseSize, baseline });
+    if (route.length) return { route, start, facing: toward, size: poseSize, side: true };
+  }
+  return null;
+}
+
+// Plan the feet first so the hands can meet the logo without pulling it inward.
+export function planFooterGrab({ from, target, size, width, height, obstacles, solid, canRun }) {
+  const routeTo = to => {
+    const route = planFooterRoute({ from, to, width, height, obstacles });
+    return route.length ? route : planFooterRoute({ from, to, width, height, obstacles: solid });
+  };
+  const toward = target.x < from.x ? -1 : 1;
+  for (const heightOfPose of new Set([size, Math.min(152, size), Math.min(112, size), Math.min(80, size)])) {
+    for (const facing of [toward, -toward]) {
+      const hand = footerGrabHand({ x: 0, y: 0 }, facing, heightOfPose);
+      const contact = { x: target.x - hand.x, y: target.y - hand.y };
+      const start = { x: contact.x - facing * Math.max(15, heightOfPose * .14), y: contact.y };
+      const left = Math.min(start.x, contact.x) - heightOfPose / 4;
+      const right = Math.max(start.x, contact.x) + heightOfPose / 4;
+      const top = contact.y - heightOfPose;
+      const bottom = contact.y;
+      if (left < 0 || right > width || top < 0 || bottom > height) continue;
+      if (obstacles.some(rect => left < rect.right && right > rect.left && top < rect.bottom && bottom > rect.top)) continue;
+      const route = routeTo(start);
+      if (!route.length || !canRun && distance(from, start) > 12) continue;
+      return { route, start, contact, facing, size: heightOfPose };
+    }
+  }
+  if (!canRun) return null;
+  // Approach as far as the open standing area allows when the cursor hugs a boundary.
+  const stop = findFooterStop({ target, width, height, obstacles, preferredHeight: 96 });
+  if (!stop || distance(from, stop) < 24 || distance(target, stop) >= distance(target, from)) return null;
+  const route = routeTo(stop);
+  return route.length ? { route, start: stop, facing: toward, size: stop.size } : null;
+}
+
 // Place a standing character's bubble in nearby free space using cached scene
 // geometry. Nothing here measures the DOM or runs on walking frames.
 export function placeFooterBubble({ anchor, width, height, bubbleWidth, bubbleHeight, obstacles = [] }) {

@@ -17,7 +17,7 @@ test('scene geometry protects display glyphs beyond their compact line boxes', (
   assert.ok(scene.obstacles.includes(scene.rects.name) || scene.obstacles.some(rect => rect.top === -5 && rect.bottom === 150));
 });
 
-function fixture({ loaded = true, overheadLoaded = true } = {}) {
+function fixture({ loaded = true, overheadLoaded = true, actionLoaded = false, design } = {}) {
   const target = extra => {
     const listeners = new Map();
     return { listeners, ...extra,
@@ -36,29 +36,36 @@ function fixture({ loaded = true, overheadLoaded = true } = {}) {
   };
   const sheet = target({ complete: loaded, naturalWidth: loaded ? 1024 : 0 });
   const overhead = styled({ complete: overheadLoaded, naturalWidth: overheadLoaded ? 512 : 0, dataset: { src: 'overhead.webp' } });
+  const actionSheet = styled({ complete: actionLoaded, naturalWidth: actionLoaded ? 1024 : 0, dataset: { src: 'action.webp' } });
+  const action = styled({ querySelector: () => actionSheet });
   const sprite = styled();
   const button = target({ hidden: true }), message = { textContent: '' };
+  const logo = styled({ hidden: true });
   const actor = styled({ dataset: { characterState: 'thinking' }, querySelector: selector => ({
     '.footer-character-sprite': sprite, '.footer-character-sheet': sheet,
-    '.footer-character-overhead-sheet': overhead, '.footer-character-control': button, '.footer-character-message': message
+    '.footer-character-overhead-sheet': overhead, '.footer-character-control': button, '.footer-character-message': message,
+    '.footer-caught-logo': logo, '.footer-character-action': actionLoaded ? action : undefined
   })[selector] });
   const inner = {}, box = target(), name = target(), surname = target(), contact = target(), links = target(), inquiry = target(), navigation = target(), credits = target();
-  const footer = { querySelector: selector => ({
+  const footer = target({ dataset: {}, contains: node => Boolean(node.inFooter), querySelector: selector => ({
     '[data-footer-character]': actor, '.footer-inner': inner, '.footer-box-stage': box,
     '.footer-first-name': name, '.footer-last-name': surname, '.footer-contact': contact, '.footer-profiles': links, '.footer-inquiry': inquiry, '.footer-nav': navigation, '.footer-colophon': credits
-  })[selector], querySelectorAll: () => [box, name, surname, contact, links, inquiry, navigation, credits] };
+  })[selector], querySelectorAll: () => [box, name, surname, contact, links, inquiry, navigation, credits] });
   const fonts = target();
-  const document = { querySelector: () => footer, fonts, activeElement: null };
+  const document = target({ querySelector: () => footer, fonts, activeElement: null,
+    documentElement: target({ dataset: { loaderDone: 'true', pageStyles: 'ready' } }) });
   const events = new Map();
   let time = 0, nextId = 0, reads = 0, resize, disconnected = false;
   let scene = {
-    width: 1000, height: 600,
+    width: 1000, height: 600, left: 0, top: 900,
     stops: { home: { x: 650, y: 240, size: 240 }, artwork: { x: 650, y: 240, size: 240 },
       name: { x: 450, y: 240, size: 136 }, surname: { x: 650, y: 480, size: 112 }, contact: { x: 820, y: 300, size: 112 }, inquiry: { x: 300, y: 270, size: 96 }, navigation: { x: 220, y: 540, size: 80 }, credits: { x: 450, y: 560, size: 72 }, links: { x: 850, y: 500, size: 136 } },
     rects: { name: { left: 80, right: 380 }, artwork: { left: 780, right: 1000 }, contact: { left: 850, right: 1000 }, inquiry: { left: 100, right: 350, top: 320, bottom: 450 }, links: { left: 800, right: 1000 } },
     obstacles: [{ left: 780, right: 1000, top: 0, bottom: 178 }], solid: [{ left: 780, right: 1000, top: 0, bottom: 178 }]
   };
   const window = target({
+    scrollY: 900,
+    matchMedia: () => target({ matches: false }),
     performance: { now: () => time },
     setTimeout(callback, duration) { const id = ++nextId; events.set(id, { at: time + duration, callback, kind: 'timer' }); return id; },
     clearTimeout(id) { events.delete(id); },
@@ -79,15 +86,197 @@ function fixture({ loaded = true, overheadLoaded = true } = {}) {
     }
     time = end;
   }
-  const controller = createFooterCharacter({ document, window, measure() { reads++; return scene; } });
+  const controller = createFooterCharacter({ document, window, design, measure() { reads++; return scene; } });
   function until(predicate, duration = 120000) {
     const end = time + duration;
     while (!predicate() && time < end) advance(50);
     assert.ok(predicate(), 'Timed out waiting for character state');
   }
-  return { controller, actor, sprite, sheet, overhead, button, message, document, fonts, box, name, surname, contact, links, inquiry, navigation, credits, window, events, advance, until,
+  return { controller, actor, sprite, sheet, overhead, button, message, document, footer, logo, fonts, box, name, surname, contact, links, inquiry, navigation, credits, window, events, advance, until,
     reads: () => reads, resize: () => resize(), disconnected: () => disconnected, setScene: value => { scene = value; }, scene };
 }
+
+test('page design survives leaving and scrolling the footer, then yields to the logo chase', () => {
+  let close;
+  const design = {
+    get active() { return Boolean(close); },
+    enter(onExit) { close = onExit; },
+    exit() { close?.(); close = null; }
+  };
+  const f = fixture({ design });
+  const point = { pointerType: 'mouse', clientX: 505, clientY: 60, target: { closest: () => null } };
+  f.controller.setRunning(true);
+  f.footer.emit('click', point);
+  f.footer.emit('pointerleave');
+  f.window.emit('scroll');
+  f.controller.setRunning(false);
+  assert.equal(design.active, true);
+  assert.equal(f.footer.dataset.cursorMode, 'pointer');
+  f.controller.setRunning(true);
+  f.footer.emit('click', point);
+  assert.equal(design.active, false);
+  assert.equal(f.footer.dataset.cursorMode, 'logo');
+  f.footer.emit('pointerleave');
+  assert.equal(f.footer.dataset.cursorMode, undefined);
+  f.footer.emit('click', point);
+  f.controller.destroy();
+  assert.equal(design.active, false);
+});
+
+test('the page-wide logo can only be chased and caught in the footer', () => {
+  let close;
+  const design = {
+    get active() { return Boolean(close); },
+    isEmptySpace: () => true,
+    enter(onExit) { close = onExit; },
+    exit() { close?.(); close = null; }
+  };
+  const f = fixture({ design, actionLoaded: true });
+  const root = f.document.documentElement;
+  const outside = { pointerType: 'mouse', clientX: 510, clientY: 100, target: { closest: () => null } };
+  const inside = { ...outside, target: { ...outside.target, inFooter: true } };
+  f.controller.setCursorAllowed(true);
+  f.document.emit('click', outside);
+  assert.equal(design.active, true);
+  f.document.emit('click', outside);
+  assert.equal(root.dataset.pageLogo, '');
+  f.controller.setRunning(true);
+  f.document.emit('pointermove', outside);
+  f.advance(600);
+  assert.equal(f.actor.dataset.characterState, 'thinking');
+  f.footer.emit('pointermove', inside);
+  f.until(() => f.actor.dataset.characterState === 'logo-reaching', 1200);
+  f.footer.emit('pointerleave');
+  f.advance(600);
+  assert.equal(f.logo.hidden, true);
+  assert.equal(root.dataset.pageLogo, '');
+  f.footer.emit('pointermove', inside);
+  f.until(() => f.actor.dataset.characterState === 'logo-caught', 2500);
+  assert.equal(root.dataset.pageLogo, undefined);
+  assert.equal(f.logo.hidden, false);
+  f.controller.destroy();
+});
+
+test('the character runs toward the two-click Figma logo and only takes it at hand contact', () => {
+  const f = fixture(); f.controller.setRunning(true);
+  const point = { pointerType: 'mouse', clientX: 505, clientY: 60, target: { closest: () => null } };
+  f.footer.emit('pointermove', point);
+  assert.equal(f.footer.dataset.cursorMode, undefined);
+  f.footer.emit('click', point);
+  assert.equal(f.footer.dataset.cursorMode, 'pointer');
+  f.advance(450); assert.equal(f.actor.dataset.characterState, 'thinking');
+  f.footer.emit('click', point);
+  assert.equal(f.footer.dataset.cursorMode, 'logo');
+  assert.equal(f.actor.dataset.characterState, 'logo-chasing');
+  f.advance(160);
+  assert.ok(parseFloat(f.actor.styles.get('--character-x')) < 620, 'Runs toward the logo before reaching');
+  f.until(() => f.actor.dataset.characterState === 'logo-reaching', 500);
+  assert.equal(f.logo.hidden, true, 'The logo stays on the pointer before contact');
+  f.until(() => !f.logo.hidden, 500);
+  assert.equal(f.actor.dataset.characterState, 'logo-caught');
+  assert.equal(f.footer.dataset.cursorMode, undefined);
+  const handX = parseFloat(f.actor.styles.get('--character-x')) - 60 + parseFloat(f.logo.styles.get('--logo-grip-x'));
+  assert.equal(handX, point.clientX, 'The caught copy appears exactly at the pointer');
+  const reads = f.reads();
+  f.until(() => f.actor.dataset.characterState === 'logo-escaping', 500);
+  assert.equal(f.logo.hidden, false);
+  const x = f.actor.styles.get('--character-x');
+  f.advance(250);
+  assert.notEqual(f.actor.styles.get('--character-x'), x, 'The character leaves with the logo');
+  f.until(() => f.logo.hidden, 4000);
+  assert.equal(f.reads(), reads);
+  f.until(() => f.actor.dataset.characterTarget === 'name', 14000);
+  f.controller.destroy();
+  assert.equal(f.footer.listeners.size, 0); assert.equal(f.events.size, 0);
+});
+
+test('the side-view chase plants the feet for the open hand and grip, then runs with the held logo', () => {
+  const f = fixture({ actionLoaded: true }); f.controller.setRunning(true);
+  const point = { pointerType: 'mouse', clientX: 510, clientY: 100, target: { closest: () => null } };
+  f.footer.emit('click', point); f.footer.emit('click', point);
+  assert.equal(f.actor.dataset.characterView, 'action');
+  const size = f.actor.styles.get('--character-size');
+  const runFrames = new Set();
+  for (let time = 0; time < 650 && f.actor.dataset.characterState === 'logo-chasing'; time += 20) {
+    runFrames.add(f.actor.dataset.actionFrame); f.advance(20);
+  }
+  assert.ok(runFrames.size > 2);
+  assert.equal(f.actor.dataset.actionFrame, '4');
+  const feet = () => [f.actor.styles.get('--character-x'), f.actor.styles.get('--character-y')];
+  const planted = feet();
+  f.until(() => f.actor.dataset.actionFrame === '5', 200);
+  assert.deepEqual(feet(), planted); assert.equal(f.logo.hidden, true);
+  f.until(() => f.actor.dataset.actionFrame === '6', 250);
+  assert.deepEqual(feet(), planted); assert.equal(f.logo.hidden, false);
+  assert.equal(f.footer.dataset.cursorMode, undefined);
+  f.until(() => f.actor.dataset.actionFrame === '7', 300);
+  assert.equal(f.actor.dataset.characterState, 'logo-escaping');
+  assert.equal(f.actor.dataset.characterView, 'action');
+  assert.equal(f.actor.styles.get('--character-size'), size);
+  const grip = f.logo.styles.get('--logo-grip-x');
+  f.advance(300);
+  assert.equal(f.logo.hidden, false);
+  assert.notDeepEqual(feet(), planted);
+  assert.notEqual(f.logo.styles.get('--logo-grip-x'), grip, 'The held copy follows the moving hand');
+  f.controller.destroy();
+});
+
+test('a quick move dodges the snatch and the Figma cursor skips controls, touch and pause', () => {
+  const f = fixture(); f.controller.setRunning(true);
+  const point = { pointerType: 'mouse', clientX: 715, clientY: 60, target: { closest: () => null } };
+  f.footer.emit('click', { ...point, pointerType: 'touch' }); assert.equal(f.footer.dataset.cursorMode, undefined);
+  f.footer.emit('click', { ...point, target: { closest: () => ({}) } }); assert.equal(f.footer.dataset.cursorMode, undefined);
+  f.footer.emit('click', point);
+  f.footer.emit('click', point);
+  f.until(() => f.actor.dataset.characterState === 'logo-reaching', 550);
+  f.footer.emit('pointermove', { ...point, clientX: 520 });
+  f.until(() => f.actor.dataset.characterState === 'logo-missed', 500);
+  assert.equal(f.logo.hidden, true);
+  f.until(() => !f.actor.dataset.characterState.startsWith('logo-'), 550);
+  assert.equal(f.footer.dataset.cursorMode, 'logo');
+  f.footer.emit('pointermove', point);
+  f.until(() => f.actor.dataset.characterState === 'logo-chasing' || f.actor.dataset.characterState === 'logo-reaching', 500);
+  f.controller.setRunning(false);
+  assert.equal(f.footer.dataset.cursorMode, undefined); assert.equal(f.events.size, 0);
+  f.controller.setRunning(true);
+  assert.ok(!f.actor.dataset.characterState.startsWith('logo-'));
+  f.controller.destroy();
+});
+
+test('a third click restores the pointer and cancels a run before an old reach can catch', () => {
+  const f = fixture(); f.controller.setRunning(true);
+  const point = { pointerType: 'mouse', clientX: 505, clientY: 60, target: { closest: () => null } };
+  f.footer.emit('click', point);
+  f.footer.emit('click', point);
+  f.advance(120);
+  assert.equal(f.actor.dataset.characterState, 'logo-chasing');
+  f.footer.emit('click', point);
+  assert.equal(f.footer.dataset.cursorMode, undefined);
+  assert.ok(!f.actor.dataset.characterState.startsWith('logo-'));
+  f.advance(1500);
+  assert.equal(f.logo.hidden, true);
+  f.footer.emit('click', point);
+  assert.equal(f.footer.dataset.cursorMode, 'pointer');
+  f.controller.destroy();
+});
+
+test('moving the logo during the run changes the approach and the place where he catches it', () => {
+  const f = fixture(); f.controller.setRunning(true);
+  const point = { pointerType: 'mouse', clientX: 505, clientY: 60, target: { closest: () => null } };
+  f.footer.emit('click', point);
+  f.footer.emit('click', point);
+  f.advance(150);
+  assert.equal(f.actor.dataset.characterState, 'logo-chasing');
+  const newPoint = { ...point, clientX: 450, clientY: 100 };
+  f.footer.emit('pointermove', newPoint);
+  f.until(() => f.actor.dataset.characterState === 'logo-caught', 1600);
+  const size = parseFloat(f.actor.styles.get('--character-size'));
+  const x = parseFloat(f.actor.styles.get('--character-x')) - size / 4 + parseFloat(f.logo.styles.get('--logo-grip-x'));
+  const y = parseFloat(f.actor.styles.get('--character-y')) - size + parseFloat(f.logo.styles.get('--logo-grip-y'));
+  assert.equal(x, newPoint.clientX);
+  assert.equal(y, newPoint.clientY);
+  f.controller.destroy();
+});
 
 test('the character waits for its image and starts with a static thought before touring', () => {
   const f = fixture({ loaded: false, overheadLoaded: false });
@@ -193,10 +382,10 @@ test('hover, focus and click introduce the character while keyboard focus keeps 
   }
 });
 
-test('only the first two distinct hovers introduce Sujeet; later hovers share design thoughts', () => {
+test('every hover introduces Sujeet and unengaged thinking poses still show design thoughts', () => {
   const f = fixture(); f.controller.setRunning(true);
   assert.match(f.message.textContent, /understanding people/);
-  for (let index = 0; index < 2; index++) {
+  for (let index = 0; index < 4; index++) {
     f.button.emit('pointerenter', { pointerType: 'mouse' });
     assert.match(f.message.textContent, /Sujeet Khadka[\s\S]*UI\/UX designer/);
     assert.equal(f.actor.dataset.bubbleKind, 'introduction');
@@ -205,37 +394,41 @@ test('only the first two distinct hovers introduce Sujeet; later hovers share de
     assert.equal(f.actor.dataset.bubbleKind, 'thought');
   }
   f.button.emit('pointerenter', { pointerType: 'mouse' });
-  assert.equal(f.actor.dataset.bubbleKind, 'thought');
-  assert.doesNotMatch(f.message.textContent, /Sujeet Khadka/);
-  assert.equal(f.events.size, 1, 'Bubbles share the owned pose timer');
+  f.advance(11000);
+  assert.equal(f.actor.dataset.bubbleKind, 'introduction');
+  assert.equal(f.events.size, 0, 'The greeting stays visible during a sustained hover without a timer');
+  f.contact.emit('pointerenter');
+  f.button.emit('pointerleave');
+  assert.equal(f.actor.dataset.characterTarget, 'contact');
   f.controller.destroy();
 });
 
-test('focus and click from one hover do not consume another introduction or restart its clock', () => {
+test('focus, click and rapid re-entry during a greeting share the current wave', () => {
   const f = fixture(); f.controller.setRunning(true);
   f.button.emit('pointerenter', { pointerType: 'mouse' });
   const timer = [...f.events.keys()];
   f.document.activeElement = f.button; f.button.emit('focus'); f.button.emit('click');
   assert.deepEqual([...f.events.keys()], timer);
   f.button.emit('pointerleave'); f.button.emit('pointerenter', { pointerType: 'mouse' });
-  assert.equal(f.actor.dataset.bubbleKind, 'introduction', 'The second hover still introduces');
+  assert.equal(f.actor.dataset.bubbleKind, 'introduction');
   f.button.emit('pointerleave'); f.button.emit('pointerenter', { pointerType: 'mouse' });
-  assert.equal(f.actor.dataset.bubbleKind, 'thought');
-  assert.deepEqual([...f.events.keys()], timer, 'Rapid re-entry updates the bubble without another loop');
+  assert.equal(f.actor.dataset.bubbleKind, 'introduction');
+  assert.deepEqual([...f.events.keys()], timer, 'Rapid re-entry keeps the current wave clock');
   f.advance(10400);
   assert.equal(f.actor.dataset.characterState, 'idle');
   assert.equal(f.events.size, 0);
   f.controller.destroy();
 });
 
-test('keyboard introductions share the two-visit limit and paused or touch hovers do not spend it', () => {
+test('keyboard interactions always introduce, while paused or touch hovers skip the greeting', () => {
   const f = fixture();
   f.button.emit('pointerenter', { pointerType: 'mouse' });
   f.controller.setRunning(true);
   f.button.emit('pointerenter', { pointerType: 'touch' });
+  assert.equal(f.actor.dataset.bubbleKind, 'thought');
   for (let index = 0; index < 3; index++) {
     f.document.activeElement = f.button; f.button.emit('focus');
-    assert.equal(f.actor.dataset.bubbleKind, index < 2 ? 'introduction' : 'thought');
+    assert.equal(f.actor.dataset.bubbleKind, 'introduction');
     f.button.emit('click');
     f.document.activeElement = null; f.button.emit('blur');
   }
@@ -244,7 +437,7 @@ test('keyboard introductions share the two-visit limit and paused or touch hover
   assert.equal(f.events.size, 0);
   f.controller.setRunning(true);
   assert.equal(f.actor.dataset.bubbleVisible, 'true');
-  assert.equal(f.actor.dataset.bubbleKind, 'thought');
+  assert.equal(f.actor.dataset.bubbleKind, 'introduction');
   f.controller.destroy();
   assert.equal(f.message.textContent, '');
   assert.equal(f.actor.dataset.bubbleVisible, undefined);

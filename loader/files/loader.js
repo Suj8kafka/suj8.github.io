@@ -138,37 +138,21 @@
       clearAnimations();
       const writing = greeting.lang === 'ne' && handwriting?.content && typeof word.replaceChildren === 'function';
       if (writing) word.replaceChildren(handwriting.content.cloneNode(true));
-      else if (loader.dataset.effects === 'full' && typeof word.replaceChildren === 'function') {
-        const letters = [...greeting.text].map(letter => {
-          const span = document.createElement('span');
-          span.className = 'ld-letter'; span.textContent = letter;
-          return span;
-        });
-        word.replaceChildren(...letters);
-        letters.forEach((letter, position) => animate(letter, [
-          { opacity: 0, transform: 'translateY(110%) rotate(9deg) scale(.85)', offset: 0 },
-          { opacity: 1, transform: 'translateY(-4%) rotate(-2deg) scale(1.02)', offset: .22 },
-          { opacity: 1, transform: 'translateY(0) rotate(0deg) scale(1)', offset: .4 },
-          { opacity: 1, transform: 'translateY(0) rotate(0deg) scale(1)', offset: 1 }
-        ], { delay: position * 22, duration: greeting.duration - position * 22, easing: 'cubic-bezier(.22,.7,.25,1)', fill: 'both' }));
-      } else word.textContent = greeting.text;
+      else word.textContent = greeting.text;
       word.lang = greeting.lang; word.dataset.f = greeting.font;
       word.dataset.writing = String(!!writing);
       language.textContent = greeting.label;
-      loader.dataset.palette = String(index % 3);
       loader.dataset.greeting = greeting.lang;
-      const echo = document.getElementById('ld-echo');
-      if (echo) {
-        echo.textContent = writing ? '' : greeting.text;
-        if (!writing) animate(echo, [
-          { opacity: 0, transform: 'translateX(6%) scale(.92)' },
-          { opacity: .12, transform: 'translateX(0) scale(1)', offset: .4 },
-          { opacity: 0, transform: 'translateX(-6%) scale(1.08)' }
-        ], { duration: greeting.duration, easing: 'ease-in-out', fill: 'both' });
-      }
-      animate(language, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 240, fill: 'both' });
+      animate(language, [{ opacity: .4 }, { opacity: 1 }], { duration: 180, easing: 'ease-out', fill: 'both' });
       if (writing && !waitingForPaint) watchInk();
-      else if (!writing && loader.dataset.effects === 'light') {
+      else if (!writing && loader.dataset.effects === 'full') {
+        animate(word, [
+          { opacity: 0, transform: 'translateY(8px)', filter: 'blur(6px)', offset: 0 },
+          { opacity: 1, transform: 'translateY(0)', filter: 'blur(0px)', offset: .24 },
+          { opacity: 1, transform: 'translateY(0)', filter: 'blur(0px)', offset: .78 },
+          { opacity: 0, transform: 'translateY(-6px)', filter: 'blur(4px)', offset: 1 }
+        ], { duration: greeting.duration, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'both' });
+      } else if (!writing) {
         animate(word, [
           { opacity: .35, transform: 'translateY(8px)' },
           { opacity: 1, transform: 'translateY(0)' }

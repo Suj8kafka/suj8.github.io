@@ -1,8 +1,9 @@
-/* Inherit the portfolio's light/dark palette; keep the welcome self-contained. */
+/* A quiet system-type welcome; all drawing and type are available at first paint. */
 #loader {
   --bg: var(--paper);
   --fg: var(--ink);
   --track: var(--line);
+  --welcome-font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   display: none;
   position: fixed;
   inset: 0;
@@ -11,7 +12,7 @@
   place-items: center;
   color: var(--fg);
   background: var(--bg);
-  font-family: var(--body);
+  font-family: var(--welcome-font);
   opacity: 1;
   transition: opacity .22s ease;
 }
@@ -19,179 +20,87 @@ html.loader-running:not(.loader-docked), html.loader-running:not(.loader-docked)
 html.loader-running #loader { display: grid; }
 html.loader-running .marquee-track { animation-play-state: paused; }
 #loader.is-exiting { opacity: 0; }
-#loader[data-visit="first"][data-mode="desktop"][data-effects="full"]::before {
-  position: absolute;
-  width: min(72vw, 780px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(ellipse, color-mix(in srgb, var(--accent) 9%, transparent), transparent 66%);
-  content: "";
-  pointer-events: none;
-  animation: loader-focus-drift 6s ease-in-out both;
-}
-@keyframes loader-focus-drift {
-  0% { opacity: .3; transform: translate3d(-12%, 4%, 0) scale(.86); }
-  55% { opacity: 1; transform: translate3d(10%, -6%, 0) scale(1.08); }
-  100% { opacity: .35; transform: translate3d(0, 0, 0) scale(1); }
-}
-
-/* Crossfade a few low-opacity washes without shifting the text or the whole page. */
-.ld-wash {
-  position: absolute;
-  inset: -8%;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 1.2s ease;
-  animation: loader-wash-drift 12s ease-in-out infinite alternate;
-}
-.ld-wash-one {
-  background: radial-gradient(ellipse at 12% 18%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 55%),
-    radial-gradient(ellipse at 88% 85%, color-mix(in srgb, var(--blue) 14%, transparent), transparent 55%);
-}
-.ld-wash-two {
-  background: radial-gradient(ellipse at 85% 15%, color-mix(in srgb, var(--blue) 16%, transparent), transparent 55%),
-    radial-gradient(ellipse at 18% 88%, color-mix(in srgb, var(--lime) 12%, transparent), transparent 55%);
-}
-.ld-wash-three {
-  background: radial-gradient(ellipse at 14% 75%, color-mix(in srgb, var(--pink) 14%, transparent), transparent 55%),
-    radial-gradient(ellipse at 85% 22%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 55%);
-}
-#loader[data-palette="0"] .ld-wash-one,
-#loader[data-palette="1"] .ld-wash-two,
-#loader[data-palette="2"] .ld-wash-three { opacity: 1; }
-@keyframes loader-wash-drift { to { transform: translate3d(2%, -1%, 0); } }
-
-/* Decorative linework stays outside the reading area and out of the accessibility tree. */
-.ld-graphic {
-  position: absolute;
-  width: min(92vw, 720px);
-  height: auto;
-  color: var(--accent);
-  opacity: .16;
-  pointer-events: none;
-  animation: loader-orbit 18s ease-in-out infinite alternate;
-}
-.ld-graphic path, .ld-graphic ellipse, .ld-graphic circle {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
-}
-.ld-graphic .ld-dot { fill: currentColor; stroke: none; }
-.ld-depth { display: none; }
-#loader[data-visit="first"][data-mode="desktop"][data-effects="full"] .ld-depth { display: block; }
-#loader[data-effects="full"] .ld-orbit-track {
-  stroke-dasharray: 140 20 18 20;
-  animation: loader-track-travel 6s ease-in-out both;
-}
-#loader[data-effects="full"] .ld-orbit-inner { opacity: .55; transform-origin: 360px 240px; animation: loader-inner-turn 6s ease-in-out both; }
-#loader[data-effects="full"] .ld-satellite { transform-origin: 360px 240px; animation: loader-satellite-turn 6s cubic-bezier(.3,.1,.4,1) both; }
-@keyframes loader-track-travel { to { stroke-dashoffset: -320; } }
-@keyframes loader-inner-turn { from { transform: rotate(-12deg) scale(.94); } to { transform: rotate(12deg) scale(1.04); } }
-@keyframes loader-satellite-turn { from { transform: rotate(-90deg); } to { transform: rotate(270deg); } }
-@keyframes loader-orbit { to { transform: rotate(5deg) scale(1.02); } }
-@media (max-width: 800px), (pointer: coarse) {
-  .ld-graphic { width: 140vw; max-width: 760px; opacity: .2; animation-duration: 5s; }
-  .ld-graphic path:first-child { stroke-dasharray: 22 10; }
-  .ld-wash { animation-duration: 5s; }
-}
-#loader[data-visit="returning"] .ld-graphic { display: none; }
-#loader[data-visit="returning"] .ld-wash { animation: none; }
-#loader[data-phase="pending"] *, #loader[data-phase="pending"]::before { animation-play-state: paused !important; }
-
-/* Kinetic typography: a masked foreground, outlined echo and moving construction lines. */
-.ld-echo { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; pointer-events: none; opacity: 0; color: transparent; -webkit-text-stroke: 1px var(--fg); font: 700 clamp(100px, 29vw, 420px)/1 var(--display); letter-spacing: -.065em; }
-.ld-letter { display: inline-block; transform-origin: center bottom; }
-#loader[data-visit="returning"] .ld-echo { display: none; }
-#loader[data-effects="full"] .ld-stage { width: min(94vw, 1040px); }
-#loader[data-effects="full"] .ld-kicker { font-size: 13px; text-transform: uppercase; letter-spacing: .16em; }
-#loader[data-effects="full"] .ld-word[data-writing="false"] { height: clamp(140px, 23vw, 260px); overflow: hidden; gap: .015em; font-size: clamp(48px, 12vw, 164px); line-height: 1.1; }
-#loader[data-effects="full"] .ld-graphic { width: min(125vw, 1100px); opacity: .24; }
-#loader[data-effects="full"] .ld-orbit-track { stroke-width: 1.5; }
-#loader[data-effects="full"] .ld-stage::before,
-#loader[data-effects="full"] .ld-stage::after { position: absolute; width: clamp(24px, 8vw, 90px); height: 2px; content: ""; background: var(--fg); opacity: .5; animation: loader-rule-sweep .94s cubic-bezier(.2,.65,.3,1) infinite; }
-#loader[data-effects="full"] .ld-stage::before { left: 0; top: 30%; transform-origin: left; }
-#loader[data-effects="full"] .ld-stage::after { right: 0; bottom: 26%; transform-origin: right; animation-delay: .12s; }
-#loader[data-greeting="ne"] .ld-stage::before, #loader[data-greeting="ne"] .ld-stage::after { display: none; }
-@keyframes loader-rule-sweep { 0% { transform: scaleX(0); } 35%, 65% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+#loader[data-phase="pending"] * { animation-play-state: paused !important; }
 
 .ld-top {
   position: absolute;
-  top: 28px;
-  left: 24px;
+  top: max(28px, env(safe-area-inset-top));
+  left: max(28px, env(safe-area-inset-left));
   margin: 0;
-  font: 700 28px/1.2 var(--display);
-  letter-spacing: -.06em;
+  font: 600 1.0625rem/1.4 var(--welcome-font);
+  letter-spacing: -.035em;
 }
-.ld-top i { color: var(--accent); font-style: normal; }
+.ld-top i { font-style: normal; }
 .ld-stage {
   position: relative;
-  width: min(100%, 760px);
+  width: min(100%, 36rem);
   padding: 24px;
   text-align: center;
   transform: translateY(-16px);
 }
-#loader[data-visit="first"][data-effects="full"] .ld-stage { transition: transform .18s ease, filter .18s ease; }
-#loader[data-visit="first"][data-effects="full"].is-exiting .ld-stage { transform: translateY(-22px); filter: blur(4px); }
-.ld-kicker { margin: 0 0 12px; font-size: 13px; line-height: 1.6; }
+/* One fine moving stroke replaces the large decorative background. */
+.ld-mark { display: block; width: 28px; height: 28px; margin: 0 auto 28px; overflow: visible; }
+.ld-mark circle { fill: none; stroke: currentColor; stroke-width: 1.25; stroke-linecap: round; stroke-dasharray: 18 82; transform-origin: center; animation: ld-mark-resolve 6s cubic-bezier(.4,0,.2,1) both; }
+@keyframes ld-mark-resolve {
+  0% { opacity: 0; stroke-dasharray: 8 92; transform: rotate(-90deg); }
+  15% { opacity: .5; }
+  55% { opacity: .5; stroke-dasharray: 55 45; }
+  100% { opacity: .35; stroke-dasharray: 18 82; transform: rotate(270deg); }
+}
+#loader[data-effects="light"] .ld-mark { display: none; }
 .ld-word {
   display: flex;
   justify-content: center;
   align-items: center;
-  height: clamp(130px, 22vw, 185px);
-  font: 400 clamp(44px, 10vw, 96px)/1.6 "Noto Sans Devanagari", sans-serif;
+  height: clamp(6.25rem, 17vw, 10rem);
+  font: 500 clamp(3rem, 8vw, 6.5rem)/1.2 var(--welcome-font);
+  letter-spacing: -.045em;
 }
-.ld-word[data-f="headline"] { font-family: var(--display); font-weight: 700; letter-spacing: -.035em; }
-.ld-word[data-f="sc"] { font-family: "Noto Sans SC", sans-serif; }
-.ld-word[data-f="ar"] { font-family: "Noto Naskh Arabic", serif; }
-.ld-word[data-f="bn"] { font-family: "Noto Sans Bengali", sans-serif; }
 .ld-handwriting { display: block; width: 2.8em; height: auto; max-width: 100%; max-height: 100%; overflow: visible; }
 .ld-write-stroke { opacity: 0; stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: ld-pen-write var(--pen-duration) var(--pen-easing, cubic-bezier(.32,.05,.45,1)) var(--pen-delay) forwards; }
 #loader[data-ink="pending"] .ld-write-stroke { animation-play-state: paused; }
 @keyframes ld-pen-write { from { opacity: 1; stroke-dashoffset: 1; } to { opacity: 1; stroke-dashoffset: 0; } }
-.ld-language { display: block; margin-top: 12px; font-size: 14px; line-height: 1.6; }
+.ld-language { display: block; margin-top: 16px; color: var(--muted); font-size: 14px; line-height: 1.5; letter-spacing: -.01em; }
 .ld-bar {
-  width: min(160px, 45vw);
-  height: 3px;
+  width: min(120px, 36vw);
+  height: 2px;
   margin: 32px auto 0;
   overflow: hidden;
-  border-radius: 10px;
+  border-radius: 2px;
   background: var(--track);
 }
 .ld-fill { width: 100%; height: 100%; background: var(--fg); transform: scaleX(0); transform-origin: left; }
 .ld-skip {
   position: absolute;
-  top: max(24px, env(safe-area-inset-top));
-  right: max(24px, env(safe-area-inset-right));
+  top: max(16px, env(safe-area-inset-top));
+  right: max(20px, env(safe-area-inset-right));
   min-height: 44px;
   min-width: 44px;
-  padding: 10px 16px;
-  border: 1px solid currentColor;
-  border-radius: 24px;
-  color: var(--fg);
-  background: var(--bg);
-  font: 500 14px/1.5 var(--body);
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--muted);
+  background: transparent;
+  font: 400 .875rem/1.5 var(--welcome-font);
   cursor: pointer;
 }
-.ld-skip:hover { text-decoration: underline; text-underline-offset: 3px; }
-.ld-skip:focus-visible { outline: 3px solid var(--fg); outline-offset: 4px; }
-/* Keep both welcome variants full-screen, including landscape phones. */
+.ld-skip:hover { color: var(--fg); }
+.ld-skip:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+/* Reserve room for the signature and skip target on landscape phones. */
 @media (max-height: 420px) {
   .ld-stage { padding: 16px; transform: none; }
-  .ld-top { margin-bottom: 8px; font-size: 28px; }
-  .ld-kicker { display: none; }
-  .ld-word, #loader[data-effects="full"] .ld-word[data-writing="false"] { height: 85px; font-size: 48px; }
-  .ld-language { margin-top: 4px; font-size: 13px; }
-  .ld-bar { margin-top: 16px; }
+  .ld-mark { width: 20px; height: 20px; margin-bottom: 12px; }
+  .ld-word { height: 5.3125rem; font-size: 3rem; }
+  .ld-language { margin-top: 8px; font-size: 13px; }
+  .ld-bar { margin-top: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html:not([data-motion="full"]).loader-running #loader { display: none; }
-  :where(html:not([data-motion="full"])) #loader::before,
-  :where(html:not([data-motion="full"])) :is(#loader, .ld-wash, .ld-graphic, .ld-graphic path, .ld-depth, .ld-satellite) { animation: none !important; transition: none; }
+  :where(html:not([data-motion="full"])) :is(#loader, .ld-mark circle) { animation: none !important; transition: none; }
   :where(html:not([data-motion="full"])) .ld-write-stroke { animation: none !important; opacity: 1; stroke-dashoffset: 0; }
 }
 @media (forced-colors: active) {
-  .ld-wash, .ld-graphic, #loader::before { display: none; }
+  .ld-mark { display: none; }
   .ld-bar { border: 1px solid CanvasText; }
   .ld-fill { background: CanvasText; }
 }

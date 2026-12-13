@@ -13,6 +13,8 @@ Read for public reports, event collection or metric definitions. [Task index](..
 
 `assets/js/analytics-config.js` owns endpoint and fixed labels. `usage-tracker.js` collects known events; `engagement-tracker.js` measures foreground time; `analytics-report.js`, `privacy.js` and `visitor-panel.js` present reports. Worker ownership: `cloudflare/analytics-worker.js`, `usage-analytics.js`, `analytics-cache.js`. The public page is `privacy/index.html`.
 
+The homepage sidebar shows every country reported by the visit counter, ordered by visit count. The short tracks share one width and the counts align in a separate column. A compact chart with a thin scrollbar keeps the reports below nearby. Keyboard focus on the chart lets visitors scroll through its rows.
+
 Maintained pages keep the Google data-layer bootstrap in the head but schedule its network script through `deferred-analytics.js`. Load or first pointer/key/scroll interaction triggers two paint opportunities, then one initializer per idle callback (timer fallback). Google loads only on production hosts. The optional `analytics.bundle.js` is fetched afterward; its usage and visitor-panel factories initialize in separate idle tasks. Custom collection/engagement therefore starts after deferred startup, not at initial navigation. Local QA can initialize the panel but never submits Google/custom analytics.
 
 ## Collection and reporting contracts

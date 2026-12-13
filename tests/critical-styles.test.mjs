@@ -19,6 +19,9 @@ test('generated first-screen CSS is synchronized, bounded and loads only the hea
   const generated = criticalStyles(css);
   assert.equal(html.match(/<style id="critical-styles">\n([\s\S]*?)<\/style>/)[1], generated);
   assert.ok(Buffer.byteLength(generated) < 16500);
+  assert.doesNotMatch(generated, /data-navigation-mode/, 'Enhanced header states wait for the full stylesheet');
+  assert.match(generated, /\.site-header\{--header-height:3\.4125rem;[^}]*height:var\(--header-height\)/,
+    'The resized desktop navbar height applies before the full stylesheet');
   assert.equal([...generated.matchAll(/@font-face/g)].length, 1);
   assert.match(generated, /assets\/fonts\/Product%20Sans%20Bold\.ttf/);
   assert.doesNotMatch(generated, /src: url\("\.\.\/fonts/);

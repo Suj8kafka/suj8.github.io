@@ -201,6 +201,33 @@ test('every sitemap entry is a real canonical indexable page and private or dupl
   assert.match(read('login/index.html'), /name="robots" content="noindex, nofollow"/);
 });
 
+test('the paper is discoverable from Writing and points Scholar and readers to the same public PDF', () => {
+  const paperUrl = `${origin}/research/`;
+  const html = read('research/index.html');
+  const writing = read('index.html').match(/<section[^>]+id="writing"[\s\S]+?<\/section>/)[0];
+  const pdfHref = html.match(/<a class="paper-pdf" href="([^"]+)"/)[1];
+  const pdfUrl = new URL(pdfHref, paperUrl);
+
+  assert.match(writing, /<a class="article-card" href="\/research\/">/);
+  assert.ok(read('sitemap.xml').includes(`<loc>${paperUrl}</loc>`));
+  assert.equal(canonical(html), paperUrl);
+  assert.doesNotMatch(meta(html, 'robots') || '', /noindex|nofollow/);
+  assert.equal(meta(html, 'citation_title'), text(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1]));
+  assert.equal(meta(html, 'citation_author'), text(html.match(/<a[^>]*rel="author">([\s\S]*?)<\/a>/)[1]));
+  assert.equal(meta(html, 'citation_publication_date'), html.match(/datetime="([^"]+)"/)[1].replaceAll('-', '/'));
+  const doi = meta(html, 'citation_doi');
+  assert.match(doi, /^10\.5281\/zenodo\.\d+$/);
+  assert.ok(html.includes(`<a href="https://doi.org/${doi}">Cite this paper on Zenodo</a>`));
+  assert.match(html, /<h2 id="abstract-title">Abstract<\/h2>\s*<p>Most mobile game engineering[\s\S]*?I make no causal claims\.<\/p>/);
+  assert.equal(new URL('.', pdfUrl).href, paperUrl);
+  assert.equal(meta(html, 'citation_pdf_url'), pdfUrl.href);
+  assert.match(pdfUrl.pathname, /\.pdf$/);
+
+  const pdf = readFileSync(new URL(`..${pdfUrl.pathname}`, import.meta.url));
+  assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
+  assert.ok(pdf.length <= 5_000_000, 'The public PDF must fit within the Scholar size limit');
+});
+
 test('privacy sharing metadata is complete and the custom 404 offers crawlable recovery links', () => {
   const privacy = read('privacy/index.html');
   const description = meta(privacy, 'description');

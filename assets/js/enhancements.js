@@ -16,7 +16,7 @@ async function loadMotion(document, window) {
 }
 
 export async function loadServices(document, {
-  presence = () => import('./firebase-presence.js?v=20261123-performance'),
+  presence = () => import('./firebase-presence.js?v=f675d6e45525'),
   availability = () => import('./availability-client.js')
 } = {}) {
   const live = Promise.resolve().then(presence).catch(error => {

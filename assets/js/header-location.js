@@ -1,4 +1,5 @@
 import { createHeaderLetters } from './header-letters.js';
+
 // Share the scroll-navigation frame; cache section bounds between layout changes.
 export function createHeaderLocation({ document, window, header, compact, initialY = 0, queue }) {
   const nav = header?.querySelector('.nav');
@@ -6,11 +7,10 @@ export function createHeaderLocation({ document, window, header, compact, initia
   const label = status?.querySelector('[data-header-section]');
   const prefix = status?.querySelector('[data-header-prefix]');
   if (!nav || !status || !label || !prefix) return { update() {}, refresh() {}, destroy() {} };
-  const slot = header.querySelector('.header-navigation') || header;
-
   const root = document.documentElement, listeners = [];
   const letters = createHeaderLetters({ document, window, root, nav });
-  const navLabels = [...(nav.querySelectorAll?.('[data-nav-label]') || [])];
+  const secondary = ['.wordmark', '.header-tools'].map(selector => header.querySelector(selector)).filter(Boolean)
+    .map(node => ({ node, inert: node.inert, ariaHidden: node.getAttribute('aria-hidden') }));
   const sections = [
     [document.querySelector('.hero'), 'Introduction'],
     [document.getElementById('work'), 'Selected work'],
@@ -21,7 +21,7 @@ export function createHeaderLocation({ document, window, header, compact, initia
     [document.getElementById('contact'), 'Contact'],
     [document.querySelector('.portfolio-footer'), 'Footer']
   ].filter(([target]) => target);
-  let bounds = [], dirty = true, lastY = initialY, direction = 0, distance = 0;
+  let bounds = [], dirty = true, lastY = initialY, distance = 0;
   let reading = false, hovering = false, focused = header.contains(document.activeElement) && document.activeElement !== status;
   let current = -1, paintFrame = 0, destroyed = false, labelChanged = false;
   const enabled = () => !compact.matches && root.dataset.layout !== 'reader'
@@ -35,15 +35,21 @@ export function createHeaderLocation({ document, window, header, compact, initia
     const showing = canShow && reading && !hovering && !focused;
     if (nav.hidden !== showing) nav.hidden = showing;
     if (status.hidden !== !showing) status.hidden = !showing;
+    status.inert = !showing;
     const mode = showing ? 'location' : 'navigation';
-    const previous = header.dataset.navigationMode;
     nav.inert = showing;
     if (nav.getAttribute('aria-hidden') !== String(showing)) nav.setAttribute('aria-hidden', String(showing));
-    if (previous !== mode) header.dataset.navigationMode = mode;
+    secondary.forEach(({ node, inert, ariaHidden }) => {
+      node.inert = showing || Boolean(inert);
+      const value = showing ? 'true' : ariaHidden;
+      if (value === null || value === undefined) node.removeAttribute('aria-hidden');
+      else if (node.getAttribute('aria-hidden') !== value) node.setAttribute('aria-hidden', value);
+    });
+    if (header.dataset.navigationMode !== mode) header.dataset.navigationMode = mode;
     const expanded = String(!showing);
     if (status.getAttribute('aria-expanded') !== expanded) status.setAttribute('aria-expanded', expanded);
-    if (!canShow) letters.stop();
-    else if ((previous && previous !== mode) || (showing && labelChanged)) letters.play(showing ? [prefix, label] : navLabels);
+    if (!showing) letters.stop();
+    else if (labelChanged) letters.play([label]);
     labelChanged = false;
   }
   function reveal() { reading = false; distance = 0; paint(); }
@@ -63,13 +69,10 @@ export function createHeaderLocation({ document, window, header, compact, initia
     lastY = y;
     if (!enabled() || !sections.length) { reveal(); return; }
     if (delta) {
-      const next = Math.sign(delta);
-      if (next !== direction) { direction = next; distance = 0; }
       distance += Math.abs(delta);
-      if (direction > 0 && distance >= 32) reading = true;
-      if (direction < 0 && distance >= 12) reading = false;
+      if (distance >= 32) reading = true;
     }
-    if (y <= 96) reading = false;
+    if (y <= 96) { reading = false; distance = 0; }
     if (reading) {
       if (dirty) {
         bounds = sections.map(([target, title]) => {
@@ -91,8 +94,8 @@ export function createHeaderLocation({ document, window, header, compact, initia
     }
     paint();
   }
-  listen(slot, 'pointerenter', event => { if (event.pointerType !== 'touch') { hovering = true; paint(); } });
-  listen(slot, 'pointerleave', () => { hovering = false; paint(); });
+  listen(header, 'pointerenter', event => { if (event.pointerType !== 'touch') { hovering = true; paint(); } });
+  listen(header, 'pointerleave', () => { hovering = false; paint(); });
   listen(header, 'focusin', event => { focused = event.target !== status; paint(); });
   listen(header, 'focusout', event => { focused = event.relatedTarget !== status && header.contains(event.relatedTarget); paint(); });
   listen(status, 'click', () => { reveal(); nav.querySelector('a')?.focus({ preventScroll: true }); });
@@ -106,13 +109,19 @@ export function createHeaderLocation({ document, window, header, compact, initia
   sections.forEach(([target]) => observer?.observe(target));
   return {
     update,
-    refresh() { lastY = null; direction = 0; reveal(); afterPaint(); },
+    refresh() { lastY = null; reveal(); afterPaint(); },
     destroy() {
       destroyed = true;
       window.cancelAnimationFrame(paintFrame);
       observer?.disconnect(); listeners.forEach(remove => remove());
       letters.destroy();
+      secondary.forEach(({ node, inert, ariaHidden }) => {
+        node.inert = inert;
+        if (ariaHidden === null || ariaHidden === undefined) node.removeAttribute('aria-hidden');
+        else node.setAttribute('aria-hidden', ariaHidden);
+      });
       nav.hidden = false; nav.inert = false; nav.removeAttribute('aria-hidden'); status.hidden = true;
+      status.inert = false;
       status.setAttribute('aria-label', 'Show navigation'); status.removeAttribute('aria-expanded');
       label.textContent = 'Introduction';
       delete header.dataset.navigationMode;

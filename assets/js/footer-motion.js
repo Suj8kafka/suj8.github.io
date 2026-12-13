@@ -1,6 +1,7 @@
 import { motionIsReduced } from './display-state.js?v=20261123-performance';
 import { createFooterGraphics } from './footer-graphics.js';
 import { createFooterCharacter } from './footer-character.js';
+import { createPageDesign } from './page-design.js';
 
 // CSS owns the turns; canvas motion shares the same visibility and pause gate.
 export function createFooterMotion({ document, window, graphics = createFooterGraphics, character = createFooterCharacter }) {
@@ -8,7 +9,8 @@ export function createFooterMotion({ document, window, graphics = createFooterGr
   const button = footer?.querySelector('.footer-motion-toggle');
   if (!footer || !button) return { destroy() {} };
   const artwork = graphics({ document, window });
-  const companion = character({ document, window });
+  const design = createPageDesign({ document, window });
+  const companion = character({ document, window, design });
   const media = window.matchMedia('(prefers-reduced-motion: reduce)');
   const compact = window.matchMedia('(max-width: 800px), (max-width: 1100px) and (pointer: coarse)');
   const connection = window.navigator.connection;
@@ -28,8 +30,11 @@ export function createFooterMotion({ document, window, graphics = createFooterGr
     footer.dataset.footerMotion = allowed && visible && !document.hidden && !userPaused ? 'running' : 'paused';
     artwork.setRunning(footer.dataset.footerMotion === 'running');
     const preferences = document.documentElement.dataset;
-    companion.setRunning(footer.dataset.footerMotion === 'running'
-      && !['115', '130'].includes(preferences.textScale) && preferences.dyslexiaSpacing !== 'on');
+    const designAllowed = allowed && !document.hidden && !userPaused
+      && !['115', '130'].includes(preferences.textScale) && preferences.dyslexiaSpacing !== 'on';
+    if (!designAllowed) design?.exit();
+    companion.setCursorAllowed?.(designAllowed);
+    companion.setRunning(designAllowed && visible);
     button.hidden = !allowed;
     button.textContent = userPaused ? 'Resume motion' : 'Pause motion';
   }
@@ -51,6 +56,7 @@ export function createFooterMotion({ document, window, graphics = createFooterGr
     observer?.disconnect();
     listeners.forEach(remove => remove());
     artwork.destroy();
+    design?.exit();
     companion.destroy();
     footer.dataset.footerMotion = 'paused';
     button.hidden = true;

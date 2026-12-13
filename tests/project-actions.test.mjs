@@ -9,6 +9,26 @@ const actions = new Map([...html.matchAll(/(<a\b[^>]*data-cta-id="[^"]+"[^>]*>)(
   return [attrs['data-cta-id'], { attrs, opening, label:body.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim() }];
 }));
 
+test('the homepage footer opens the editorial edition and its local links resolve', () => {
+  const footer = html.match(/<footer\b[^>]*portfolio-footer[\s\S]*?<\/footer>/)[0];
+  const versionLink = footer.match(/(<a\b[^>]*href="\/v0\.1\/"[^>]*>)ver:0\.1<\/a>/);
+  assert.ok(versionLink, 'The footer should expose a native version link');
+  assert.equal(attributes(versionLink[1]).target, undefined);
+
+  const page = readFileSync(new URL('../v0.1/index.html', import.meta.url), 'utf8');
+  assert.match(page, /<header\b[\s\S]*?<a\b[^>]*href="\/"[^>]*>Original portfolio<\/a>/);
+  for (const [, destination] of page.matchAll(/\b(?:href|src)="([^"]+)"/g)) {
+    if (destination.startsWith('#')) {
+      assert.ok(page.includes(`id="${destination.slice(1)}"`), destination);
+    }
+    if (destination.startsWith('/')) {
+      const path = destination.split('?')[0];
+      const file = path.endsWith('/') ? `${path}index.html` : path;
+      assert.ok(existsSync(new URL(`..${file}`, import.meta.url)), destination);
+    }
+  }
+});
+
 test('experience puts current work first and records Aama Cure as completed employment', () => {
   const section = html.match(/<section[^>]*id="experience"[\s\S]*?<\/section>/)[0];
   const roles = [...section.matchAll(/<li\b[\s\S]*?<\/li>/g)].map(([role]) => role);

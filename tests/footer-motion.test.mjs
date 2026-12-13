@@ -13,7 +13,8 @@ function fixture({ reduced = false, compact = false, saveData = false, observerS
   };
   const button = Object.assign(target(), { hidden: true });
   const footer = { dataset: {}, querySelector: () => button };
-  const document = Object.assign(target(), { hidden: false, documentElement: { dataset: {} }, querySelector: () => footer });
+  const document = Object.assign(target(), { hidden: false, documentElement: { dataset: {} },
+    querySelector: selector => selector === '.portfolio-footer' ? footer : null });
   const media = Object.assign(target(), { matches: reduced });
   const compactMedia = Object.assign(target(), { matches: compact });
   const connection = Object.assign(target(), { saveData });
