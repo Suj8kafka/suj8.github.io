@@ -10,10 +10,17 @@ export function activatePageStyles({ document, window }) {
   let activated = false, resolveReady, imageTimer, activationTimer, frame;
   const ready = new Promise(resolve => { resolveReady = resolve; });
   function fonts() {
+    document.removeEventListener('home-view:change', onViewChange);
+    window.removeEventListener('scroll', fonts);
     if (document.getElementById('secondary-fonts')) return;
     const link = document.createElement('link');
     link.id = 'secondary-fonts'; link.rel = 'stylesheet'; link.href = 'assets/css/secondary-fonts.css';
     document.head.append(link);
+  }
+  function onViewChange() {
+    // Treat the explicit #top switch like a direct link. Changing font metrics in
+    // the middle of the next native section scroll can interrupt it in WebKit.
+    if (document.documentElement.dataset.homeView === 'portfolio') fonts();
   }
   function finish() {
     document.documentElement.dataset.pageStyles = 'ready';
@@ -24,7 +31,10 @@ export function activatePageStyles({ document, window }) {
     document.dispatchEvent(new window.CustomEvent('page-styles:ready'));
     if (window.matchMedia('(max-width: 800px), (pointer: coarse)').matches && !window.location.hash) {
       if (scrolled) fonts();
-      else window.addEventListener('scroll', fonts, { once: true, passive: true });
+      else {
+        window.addEventListener('scroll', fonts, { once: true, passive: true });
+        document.addEventListener('home-view:change', onViewChange);
+      }
     } else fonts();
   }
   const styles = sheet.sheet ? Promise.resolve() : new Promise(resolve => {

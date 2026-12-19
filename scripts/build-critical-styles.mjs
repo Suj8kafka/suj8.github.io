@@ -81,7 +81,7 @@ export function criticalStyles(source) {
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
   const css = readFileSync('assets/css/site.css', 'utf8');
   let html = readFileSync('index.html', 'utf8');
-  for (const name of ['display-preferences', 'portfolio-assistant']) {
+  for (const name of ['display-preferences', 'portfolio-assistant', 'profile']) {
     const embedded = `<style id="${name}-styles">\n${inlineStyles(readFileSync(`assets/css/${name}.css`, 'utf8'))}</style>`;
     const pattern = new RegExp(`<style id="${name}-styles">[\\s\\S]*?<\\/style>|<link rel="stylesheet" href="/assets/css/${name}\\.css[^>]*>`);
     if (process.argv.includes('--check')) {

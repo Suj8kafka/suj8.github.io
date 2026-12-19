@@ -10,7 +10,7 @@ const databaseRules = JSON.parse(readFileSync(new URL('../database.rules.json', 
 const source = readFileSync(new URL('../assets/js/firebase-presence.js', import.meta.url), 'utf8')
   .replace(/^import[\s\S]*?from "[^"]+";\s*/gm, '');
 
-function browser({ resolveLocation = false, uid = 'window-id', denyWrites = false, pendingAuth = false } = {}) {
+function browser({ resolveLocation = false, uid = 'window-id', denyWrites = false, pendingAuth = false, homeView = 'portfolio' } = {}) {
   const listeners = new Map();
   const errors = new Map();
   const events = {};
@@ -24,6 +24,7 @@ function browser({ resolveLocation = false, uid = 'window-id', denyWrites = fals
   const writes = [];
   const removals = [];
   const label = { textContent: '' };
+  const online = { textContent: '' };
   const dot = { dataset: {} };
   const elements = [];
   function element(tagName) {
@@ -57,10 +58,10 @@ function browser({ resolveLocation = false, uid = 'window-id', denyWrites = fals
   const section = { id: 'about', getBoundingClientRect: () => ({ top: 0, bottom: 1000, left: 0, right: 1280, width: 1280, height: 1000 }) };
   const document = {
     hidden: false,
-    documentElement: { classList: { contains: () => false } },
+    documentElement: { dataset: { homeView }, classList: { contains: () => false } },
     body: element('body'),
     createElement: element,
-    querySelector: selector => ({ '.live-presence-label': label, '.live-presence-dot': dot, '.live-presence-list': list, '.country-chart': countryChart,
+    querySelector: selector => ({ '.profile-online': online, '.live-presence-label': label, '.live-presence-dot': dot, '.live-presence-list': list, '.country-chart': countryChart,
       '.cloudflare-analytics-status': analyticsStatus, '.cloudflare-analytics-grid': analyticsGrid })[selector] || null,
     querySelectorAll: selector => selector.startsWith('main > section') ? [section] : [],
     addEventListener: (name, callback) => { events[name] = callback; }, removeEventListener
@@ -103,7 +104,7 @@ function browser({ resolveLocation = false, uid = 'window-id', denyWrites = fals
   });
   vm.runInContext(source, context);
   return { context, document, listeners, errors, events, intervals, clearedIntervals, timers, timerDelays, activeTimers, frames,
-    writes, removals, label, list, countryChart, analyticsStatus, analyticsGrid, elements, unsubscribed, finishAuth,
+    writes, removals, label, online, list, countryChart, analyticsStatus, analyticsGrid, elements, unsubscribed, finishAuth,
     get now() { return now; },
     advance(ms) { now += ms; },
     paint() { const callbacks = [...frames.values()]; frames.clear(); callbacks.forEach(callback => callback()); }
@@ -157,6 +158,28 @@ test('filters stale visitors locally, reports disconnects, and re-registers on r
   connected(snapshot(true));
   await flush();
   assert.equal(page.writes.filter(write => write[0] === 'cleanup').length, 2);
+});
+
+test('the profile counts this page once, filters expired peers and shares live status across views', async () => {
+  const page = browser({ homeView: 'profile' });
+  await flush();
+  page.listeners.get('.info/connected')(snapshot(true));
+  await flush();
+  assert.equal(page.writes.at(-1)[2].section, 'profile');
+  const update = page.listeners.get('presence');
+  update(snapshot({}));
+  assert.equal(page.online.textContent, '1 online');
+  update(snapshot({ 'window-id': { lastSeen: page.now }, peer: { lastSeen: page.now }, old: { lastSeen: page.now - 400000 } }));
+  assert.equal(page.online.textContent, '2 online');
+  assert.equal(page.label.textContent, '1 other here');
+  page.document.documentElement.dataset.homeView = 'portfolio';
+  page.events['home-view:change']();
+  page.paint();
+  page.timers.at(-1)();
+  assert.equal(page.writes.at(-1)[2].section, 'about');
+  assert.equal(page.intervals.length, 1);
+  page.errors.get('presence')(new Error('Read denied'));
+  assert.equal(page.online.textContent, 'Live presence unavailable');
 });
 
 test('section changes publish promptly', async () => {

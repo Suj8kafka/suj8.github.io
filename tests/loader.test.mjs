@@ -327,17 +327,34 @@ test('the head watchdog releases a missing controller and preserves reduced-moti
 test('the head bootstrap reserves the welcome for repeats and direct section links', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const boot = html.match(/<script id="loader-bootstrap">([\s\S]*?)<\/script>/)[1];
-  for (const options of [{ hash: '#contact' }, { seen: true }, { count: '2' }, { seen: true, blockedSession: true }]) {
+  for (const options of [{ hash: '#contact' }, { hash: '#contact', view: 'portfolio' }, { hash: '#profile' }, { seen: true }, { count: '2' }, { seen: true, blockedSession: true }]) {
     const classes = new Set(), timers = [];
     const root = { dataset: {}, classList: { add: name => classes.add(name) } };
+    let parsed;
     const storage = { getItem: key => key === 'portfolio-intro-seen' ? (options.seen ? '1' : null) : options.count || null };
-    const window = { location: { hash: options.hash || '', search: '' }, localStorage: storage };
+    const window = { location: { hash: options.hash || '', search: '' }, history: { state: { homeView: options.view } }, localStorage: storage };
     Object.defineProperty(window, 'sessionStorage', { get() { if (options.blockedSession) throw Error('Blocked'); return storage; } });
     vm.runInNewContext(boot, {
-      document: { documentElement: root }, window, URLSearchParams, navigator: {}, matchMedia: () => ({ matches: false }),
+      document: { documentElement: root, addEventListener(name, fn) { if (name === 'DOMContentLoaded') parsed = fn; } },
+      window, URLSearchParams, navigator: {}, matchMedia: () => ({ matches: false }),
       setTimeout: callback => timers.push(callback)
     });
     assert.equal(classes.has('loader-running'), true); assert.equal(timers.length, 1);
+    assert.equal('sectionEntry' in root.dataset, options.view === 'portfolio');
+    parsed?.();
+    assert.equal('sectionEntry' in root.dataset, false);
+  }
+});
+
+test('Skip focuses the visible heading on the default profile and on a portfolio section link', () => {
+  for (const [hash, portfolio] of [['', false], ['#work', false], ['#work', true]]) {
+    const page = preview({ hash });
+    const get = page.document.getElementById;
+    const profile = { getClientRects: () => portfolio ? [] : [{}], setAttribute() {}, focus() { this.focused = true; } };
+    page.document.getElementById = id => id === 'profile-title' ? profile : get(id);
+    page.skip.dispatch('click');
+    assert.equal(Boolean(profile.focused), !portfolio);
+    assert.equal(Boolean(page.heading.focused), portfolio);
   }
 });
 

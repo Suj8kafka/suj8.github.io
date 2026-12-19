@@ -25,7 +25,8 @@ export function createFooterMotion({ document, window, graphics = createFooterGr
     const constrained = connection?.saveData
       || (window.navigator.deviceMemory > 0 && window.navigator.deviceMemory <= 4)
       || (window.navigator.hardwareConcurrency > 0 && window.navigator.hardwareConcurrency <= 4);
-    const allowed = !compact.matches && !constrained && !motionIsReduced(document.documentElement, media)
+    const allowed = document.documentElement.dataset.homeView !== 'profile'
+      && !compact.matches && !constrained && !motionIsReduced(document.documentElement, media)
       && Boolean(window.IntersectionObserver);
     footer.dataset.footerMotion = allowed && visible && !document.hidden && !userPaused ? 'running' : 'paused';
     artwork.setRunning(footer.dataset.footerMotion === 'running');
@@ -46,6 +47,7 @@ export function createFooterMotion({ document, window, graphics = createFooterGr
   observer?.observe(footer);
   listen(button, 'click', () => { userPaused = !userPaused; update(); });
   listen(document, 'visibilitychange', update);
+  listen(document, 'home-view:change', update);
   listen(document, 'display-preferences:change', update);
   listen(media, 'change', update);
   listen(compact, 'change', update);

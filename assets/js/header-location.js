@@ -24,7 +24,7 @@ export function createHeaderLocation({ document, window, header, compact, initia
   let bounds = [], dirty = true, lastY = initialY, distance = 0;
   let reading = false, hovering = false, focused = header.contains(document.activeElement) && document.activeElement !== status;
   let current = -1, paintFrame = 0, destroyed = false, labelChanged = false;
-  const enabled = () => !compact.matches && root.dataset.layout !== 'reader'
+  const enabled = () => !compact.matches && root.dataset.layout !== 'reader' && root.dataset.homeView !== 'profile'
     && root.dataset.pageStyles !== 'pending' && !root.classList.contains('loader-running');
   const listen = (target, event, callback) => {
     target?.addEventListener?.(event, callback);

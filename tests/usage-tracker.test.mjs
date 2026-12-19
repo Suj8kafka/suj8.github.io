@@ -98,6 +98,17 @@ test('counts section reach once per load, ignores hidden intersections and sends
   h.tracker.destroy();
 });
 
+test('only the résumé counts as a résumé download on the profile', () => {
+  const h = harness();
+  for (const href of ['/research/Designing_for_Legacy_Android_Devices_v2_2_Zenodo_FINAL.pdf', '/docs/Sujeet_Khadka_Resume.pdf']) {
+    const control = { href, matches: selector => selector === 'a[href]', closest: () => null };
+    h.dispatch('document:click', { button: 0, target: { closest: () => control } });
+    assert.equal(h.sent.length, href.startsWith('/research/') ? 1 : 2);
+  }
+  assert.equal(h.sent[1].body.name, 'resume-download');
+  h.tracker.destroy();
+});
+
 test('works without IntersectionObserver and does not transmit form typing', () => {
   const h = harness({ observer: false, pathname: '/privacy/' });
   assert.equal(h.sent.length, 1);

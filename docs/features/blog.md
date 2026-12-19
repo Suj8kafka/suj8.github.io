@@ -28,6 +28,7 @@ The separate `cloudflare/blog-redirect.mjs` handles the old blog hostname only. 
 
 ## Change and verify
 
+- Keep arrows for directional navigation and downloads. Use the local `assets/images/blog/link-arrows.svg` sprite for those controls and mark their icons decorative when the link text names the action. Keep a single underline on prose links and primary text actions. Navigation lists can use one hover underline, and keyboard focus uses an outline.
 - Keep canonical/author IDs, metadata, bylines and sitemap destinations consistent. Do not invent original publication dates; visible revision dates and schema must agree.
 - Keep article and author images semantically appropriate. The festival preview stays lazy and sandboxed with a direct fallback link; its allowed origin is explicit in the security Worker.
 - Run `blog`, `blog-motion`, `seo` and `security-headers` tests as relevant. Source-content, ZIP and asset-hash checks must continue to pass.

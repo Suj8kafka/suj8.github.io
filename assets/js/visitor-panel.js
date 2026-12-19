@@ -124,6 +124,7 @@ export function createVisitorPanel({ document, window, fetch = window.fetch.bind
     if (event.target.closest('[data-open-analytics]')) open();
   });
   listen(closeButton, 'click', close);
+  listen(document, 'home-view:change', close);
   listen(panel, 'click', event => { if (event.target.hasAttribute('data-presence-close')) close(); });
   listen(refreshButton, 'click', load);
   listen(document, 'keydown', event => {

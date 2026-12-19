@@ -11,6 +11,8 @@ Use this workflow for implementation work. [Task index](README.md) · [Developme
 
 ## During implementation
 
+Ask the developer before changing any user-facing design or product decision outside the request. Describe the observed issue and the specific change you propose, then wait for approval before editing that part. A bug fix, cleanup or performance request authorizes the named fix and the work needed to preserve existing behavior. Get separate direction for optional styling, layout, copy, iconography, motion, navigation or interaction changes.
+
 Optimize or repair the implementation while preserving its feature contract. A request such as “make the site faster” keeps the existing visitor experience unless the user asks to change it. For example, first visits retain the full greeting sequence and returning visits retain brief Namaste; removing their overlay is a product change.
 
 Before changing a test expectation or a feature contract, identify the user instruction that changes that behavior. If there is none, repair the implementation. Do not add a special query parameter or silently change fixture defaults to make the old experience appear covered. Normal homepage visits must be tested as normal visits.

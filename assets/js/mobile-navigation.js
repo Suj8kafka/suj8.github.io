@@ -14,7 +14,8 @@ export function createMobileNavigation({ document, window }) {
   function update() {
     frame = 0;
     if (destroyed || !compact.matches) return;
-    if (document.documentElement?.dataset.pageStyles === 'pending'
+    if (document.documentElement?.dataset.homeView === 'profile'
+      || document.documentElement?.dataset.pageStyles === 'pending'
       || document.documentElement?.classList.contains('loader-running')) return;
     const line = Math.min(window.innerHeight * .35, 220);
     let current = 0;
@@ -33,6 +34,7 @@ export function createMobileNavigation({ document, window }) {
   window.addEventListener('pageshow', afterPaint);
   document.addEventListener('page-styles:ready', afterPaint);
   document.addEventListener('loader:done', afterPaint);
+  document.addEventListener('home-view:change', afterPaint);
   // The URL supplies the initial selection without a synchronous startup layout.
   select(Math.max(0, links.findIndex(link => link.getAttribute('href') === window.location?.hash)));
   return { destroy() {
@@ -44,6 +46,7 @@ export function createMobileNavigation({ document, window }) {
     window.removeEventListener('pageshow', afterPaint);
     document.removeEventListener('page-styles:ready', afterPaint);
     document.removeEventListener('loader:done', afterPaint);
+    document.removeEventListener('home-view:change', afterPaint);
   } };
 }
 

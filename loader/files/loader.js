@@ -112,7 +112,8 @@
       document.removeEventListener('display-preferences:change', onMotionChange);
       skip.removeEventListener('click', onSkip);
       if (moveFocus || focusWasInside) {
-        const heading = document.getElementById('hero-title');
+        const profile = document.getElementById('profile-title');
+        const heading = profile?.getClientRects().length ? profile : document.getElementById('hero-title');
         if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus({ preventScroll: true }); }
       }
       root.dataset.loaderDone = 'true';

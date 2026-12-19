@@ -11,7 +11,7 @@ export function createPortfolioMotion({ document, window, gsap = window.gsap, Sc
     listeners.push(() => target.removeEventListener(name, callback));
   }
   function start() {
-    if (started || destroyed || document.hidden || root.classList.contains('loader-running')) return;
+    if (started || destroyed || document.hidden || root.dataset.homeView === 'profile' || root.classList.contains('loader-running')) return;
     started = true;
     if (!gsap || !ScrollTrigger) { root.dataset.motionEngine = 'static'; return; }
     gsap.registerPlugin(ScrollTrigger);
@@ -36,6 +36,12 @@ export function createPortfolioMotion({ document, window, gsap = window.gsap, Sc
   listen(document, 'loader:done', start);
   listen(document, 'visibilitychange', start);
   listen(window, 'load', start);
+  listen(document, 'home-view:change', () => {
+    media?.revert();
+    media = null; started = false;
+    delete root.dataset.motionEngine; delete root.dataset.motionTier;
+    start();
+  });
   let preference = `${root.dataset.motion}/${root.dataset.layout}`;
   listen(document, 'display-preferences:change', () => {
     const next = `${root.dataset.motion}/${root.dataset.layout}`;

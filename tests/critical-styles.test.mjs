@@ -46,8 +46,8 @@ test('decorative notes and landscape keep their final positioning before deferre
   assert.match(generated, /\.hero-landscape-layer\{position:absolute/);
 });
 
-test('preference and assistant CSS is synchronized inline and makes no blocking stylesheet requests', () => {
-  for (const name of ['display-preferences', 'portfolio-assistant']) {
+test('preference, assistant and profile CSS is synchronized inline and makes no blocking stylesheet requests', () => {
+  for (const name of ['display-preferences', 'portfolio-assistant', 'profile']) {
     const source = readFileSync(new URL(`../assets/css/${name}.css`, import.meta.url), 'utf8');
     const embedded = html.match(new RegExp(`<style id="${name}-styles">\\n([\\s\\S]*?)<\\/style>`))[1];
     assert.equal(embedded, inlineStyles(source));
@@ -88,6 +88,10 @@ function preview({ loaded = true, decode = 'ready', hash = '', compact = false, 
   };
   const ready = activatePageStyles({ document, window });
   return { document, sheet, frames, timers, emitted, ready, finishDecode, links, scroll: () => scrolling.get('scroll')?.({ type: 'scroll' }),
+    switchView(view) {
+      document.documentElement.dataset.homeView = view;
+      scrolling.get('document:home-view:change')?.();
+    },
     expireImageBudget() { const callbacks = [...timers.values()]; timers.clear(); callbacks.forEach(callback => callback()); },
     loaded() { events.get('load')?.(); },
     paint() { const callbacks = [...frames.values()]; frames.clear(); callbacks.forEach(callback => callback()); }
@@ -147,6 +151,17 @@ test('phone secondary fonts wait for scroll; desktop and direct links keep their
   assert.equal(phone.links[0].href, 'assets/css/secondary-fonts.css');
   const desktop = preview(); await flush(); desktop.paint(); desktop.paint(); await desktop.ready;
   assert.equal(desktop.links.length, 1);
+});
+
+test('opening #top from the phone profile loads fonts before the first section trip', async () => {
+  const phone = preview({ compact: true });
+  await flush(); phone.paint(); phone.paint(); await phone.ready;
+  phone.switchView('profile');
+  assert.equal(phone.links.length, 0);
+  phone.switchView('portfolio');
+  assert.equal(phone.links[0].href, 'assets/css/secondary-fonts.css');
+  phone.scroll();
+  assert.equal(phone.links.length, 1);
 });
 
 test('late stylesheet/image completion and a broken portrait do not leave the page unstyled', async () => {

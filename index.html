@@ -3,7 +3,7 @@
 
 <head>
 <!-- Google tag -->
-<script type="module" src="/assets/js/deferred-analytics.js?v=20261123-performance"></script>
+<script type="module" src="/assets/js/deferred-analytics.js?v=20261216-profile"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
@@ -69,8 +69,13 @@
 })({ document, window });</script>
   <script id="loader-bootstrap">
     (() => {
-      if ((document.documentElement.dataset.motion ? document.documentElement.dataset.motion === 'reduced' : matchMedia('(prefers-reduced-motion: reduce)').matches) || document.documentElement.dataset.layout === 'reader' || navigator.connection?.saveData) return;
       const root = document.documentElement;
+      // Reserve the full height only when restoring a previously opened portfolio.
+      if (window.history?.state?.homeView === 'portfolio') {
+        root.dataset.sectionEntry = '';
+        document.addEventListener('DOMContentLoaded', () => { delete root.dataset.sectionEntry; }, { once: true });
+      }
+      if ((root.dataset.motion ? root.dataset.motion === 'reduced' : matchMedia('(prefers-reduced-motion: reduce)').matches) || root.dataset.layout === 'reader' || navigator.connection?.saveData) return;
       root.classList.add('loader-running');
       const release = () => {
         if (document.hidden) { window.loaderBootTimeout = setTimeout(release, 1000); return; }
@@ -226,7 +231,7 @@ html.loader-running .marquee-track { animation-play-state: paused; }
   <style id="palette-critical">[data-theme="original"]{--ink:#222938;--paper:#f7f2ec;--muted:#6b6870;--line:#d9cdc4;--orange:#e75a2a;--accent:#e75a2a;--accent-text:#b53b18;--intro-button-bg:#ad3513;--blue:#d9e1e3;--lime:#eadfce;--pink:#f0d4c9;--shadow:rgba(34,41,56,.86)}</style>
   <link id="page-styles" rel="stylesheet" data-href="assets/css/site.min.css?v=6d7140c26c10" media="print">
   <noscript><link rel="stylesheet" href="assets/css/site.min.css?v=6d7140c26c10"><link rel="stylesheet" href="assets/css/secondary-fonts.css"></noscript>
-  <script type="module" src="assets/js/page-styles.js?v=20261125-startup-repair"></script>
+  <script type="module" src="assets/js/page-styles.js?v=20261216-profile"></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -293,9 +298,13 @@ html[data-text-scale="100"]{font-size:100%}html[data-text-scale="115"]{font-size
   <style id="portfolio-assistant-styles">
 .portfolio-assistant{position:relative;width:100%;aspect-ratio:1145 / 1527;font-family:var(--body);perspective:1200px;container-type:inline-size}.portrait-flip{position:relative;z-index:2;width:100%;height:100%;transform-style:preserve-3d;transition:transform .56s cubic-bezier(.2,.72,.2,1)}.portfolio-assistant[data-open] .portrait-flip{transform:rotateY(180deg)}.portrait-face{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}.portrait-front{z-index:1}.portrait-front .portrait-frame{height:100%}.portrait-back{transform:rotateY(180deg)}.assistant-companion{--assistant-size:84px;position:absolute;z-index:1;top:-54px;left:0;width:var(--assistant-size);height:96px;animation:assistant-stroll 12s ease-in-out infinite;will-change:transform}.assistant-launcher{position:relative;width:100%;height:100%;padding:0;overflow:hidden;border:0;background:transparent;cursor:pointer;transition:transform .18s ease}.assistant-launcher img{display:block;width:100%;height:auto;filter:drop-shadow(0 5px 6px rgba(17,17,17,.18));animation:assistant-facing 12s step-end infinite,assistant-step 1.2s ease-in-out infinite}.assistant-companion:is(:hover,:focus-within){animation-play-state:paused}.assistant-companion:is(:hover,:focus-within) .assistant-launcher{transform:translateY(-4px) rotate(1deg)}.assistant-companion:is(:hover,:focus-within) .assistant-launcher img{animation-play-state:paused}.portfolio-assistant[data-open] .assistant-companion{opacity:0;pointer-events:none;animation-play-state:paused}@keyframes assistant-stroll{0%,8%{transform:translate3d(0,0,0)}44%,56%{transform:translate3d(calc(100cqi - var(--assistant-size)),0,0)}92%,100%{transform:translate3d(0,0,0)}}@keyframes assistant-facing{0%,49%{scale:1 1}50%,99%{scale:-1 1}100%{scale:1 1}}@keyframes assistant-step{0%,100%{translate:0 2px}50%{translate:0 -2px}}.assistant-greeting{position:absolute;z-index:4;top:-10px;left:50%;padding:.5rem .75rem;border:1px solid var(--ink);border-radius:14px 14px 3px 14px;color:var(--ink);background:var(--paper);box-shadow:3px 3px 0 color-mix(in srgb,var(--ink) 18%,transparent);font:600 var(--type-label)/1.25 var(--body);opacity:0;pointer-events:none;white-space:nowrap;transform:translate(-50%,6px) scale(.92);transform-origin:50% 100%;transition:opacity .18s ease,transform .18s ease}.assistant-launcher:is(:hover,:focus-visible) + .assistant-greeting{opacity:1;transform:translate(-50%,0) scale(1)}.assistant-launcher:focus-visible,.assistant-panel button:focus-visible,.assistant-panel textarea:focus-visible,.assistant-message-links a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}.assistant-panel{display:flex;flex-direction:column;width:100%;height:100%;padding:clamp(.875rem,4vw,1.25rem);overflow:hidden;border:1px solid var(--line);color:var(--ink);background:linear-gradient(color-mix(in srgb,var(--line) 36%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--line) 36%,transparent) 1px,transparent 1px),color-mix(in srgb,var(--paper) 96%,var(--orange));background-size:24px 24px;clip-path:polygon(0 0,calc(100% - var(--portrait-cut)) 0,100% var(--portrait-cut),100% 100%,var(--portrait-cut) 100%,0 calc(100% - var(--portrait-cut)));box-shadow:inset 0 0 0 6px color-mix(in srgb,var(--paper) 72%,transparent)}.assistant-panel[hidden]{display:none}.assistant-panel-header{display:flex;min-height:44px;align-items:center;justify-content:space-between;gap:1rem}.assistant-panel-kicker{margin:0;color:var(--muted);font:500 var(--type-caption)/1.35 "DM Mono",monospace;text-transform:uppercase}.assistant-panel-title{margin:.125rem 0 0;color:var(--accent-text);font:600 clamp(1.25rem,4vw,1.75rem)/1.1 var(--display);letter-spacing:-.035em}.assistant-close{display:grid;width:44px;height:44px;flex:0 0 44px;padding:0;border:1px solid var(--line);border-radius:50%;color:var(--muted);background:var(--paper);cursor:pointer;place-items:center;font-size:1.25rem}.assistant-close:hover{color:var(--ink);border-color:var(--orange)}.assistant-conversation{min-height:0;flex:1 1 auto;overflow-y:auto;padding:1rem 0 .75rem;overscroll-behavior:contain;scrollbar-width:thin}.assistant-messages{display:grid;gap:.625rem}.assistant-message{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.5rem;color:var(--ink);font-size:var(--type-body);line-height:1.6;overflow-wrap:anywhere}.assistant-message::before{color:var(--orange);content:"✦";font:600 var(--type-caption)/1.8 "DM Mono",monospace}.assistant-message[data-role="visitor"]::before{color:var(--muted);content:"You";font-size:var(--type-caption);line-height:2.1;text-transform:uppercase}.assistant-message[data-role="visitor"]{color:var(--muted)}.assistant-message[data-state="error"]{color:var(--accent-text)}.assistant-message p{margin:0;white-space:pre-wrap}.assistant-message-links{display:flex;grid-column:2;margin-top:-.125rem;flex-wrap:wrap;gap:.75rem}.assistant-message-links a{color:var(--accent-text);font-size:var(--type-caption);text-decoration:underline;text-underline-offset:3px}.assistant-thinking{display:inline-flex;min-width:42px;align-items:center;gap:.3rem}.assistant-thinking i{width:5px;height:5px;border-radius:50%;background:var(--muted);animation:assistant-pulse 1.1s infinite ease-in-out}.assistant-thinking i:nth-child(2){animation-delay:.14s}.assistant-thinking i:nth-child(3){animation-delay:.28s}@keyframes assistant-pulse{0%,70%,100%{opacity:.3;transform:translateY(0)}35%{opacity:1;transform:translateY(-2px)}}.assistant-form{margin-top:auto}.assistant-input-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;overflow:hidden;border:1px solid var(--line);border-radius:9px;background:var(--paper)}.assistant-input-row:focus-within{border-color:var(--orange);box-shadow:0 0 0 2px color-mix(in srgb,var(--orange) 12%,transparent)}.assistant-input-row textarea{min-width:0;min-height:48px;max-height:92px;padding:.75rem;resize:none;overflow-y:auto;border:0;outline:0;color:var(--ink);background:transparent;font:400 var(--type-body)/1.45 var(--body)}.assistant-input-row textarea::placeholder{color:var(--muted);opacity:.9}.assistant-send{min-width:58px;min-height:48px;padding:0 .75rem;border:0;border-left:1px solid var(--line);color:var(--paper);background:var(--ink);cursor:pointer;font:600 var(--type-label) "DM Mono",monospace;text-transform:uppercase}.assistant-send:hover{background:var(--orange)}.assistant-send:disabled{cursor:wait;opacity:.48}.assistant-suggestions{display:flex;margin-top:.625rem;flex-wrap:wrap;gap:.375rem}.assistant-suggestion{min-height:40px;padding:.5rem .75rem;border:1px solid color-mix(in srgb,var(--line) 84%,var(--orange));border-radius:999px;color:var(--muted);background:var(--paper);cursor:pointer;font:500 var(--type-label)/1.25 var(--body)}.assistant-suggestion-mark{margin-right:.25rem;color:var(--orange);font-family:"DM Mono",monospace}.assistant-suggestion:hover{border-color:var(--orange);color:var(--ink)}.assistant-note{margin:.5rem 0 0;color:var(--muted);font-size:var(--type-caption);line-height:1.4}.assistant-message{font-size:var(--type-body)}.assistant-input-row textarea{font-size:var(--type-body)}.assistant-send,.assistant-suggestion{font-size:var(--type-label)}@media (max-width:800px){.hero .hero-art{margin-top:4.5rem}.assistant-companion{--assistant-size:72px;top:-46px;height:82px}.assistant-greeting{top:-9px}.assistant-panel{padding:.875rem}.assistant-conversation{padding-top:.625rem}.assistant-suggestions{flex-wrap:nowrap;overflow-x:auto;padding-bottom:.25rem;scrollbar-width:thin}.assistant-suggestion{flex:0 0 auto}}@media (max-width:420px){.assistant-panel-kicker{display:none}.assistant-panel-title{font-size:1.25rem}.assistant-send{min-width:52px;padding-inline:.625rem}}@media (prefers-reduced-motion:reduce){:where(html:not([data-motion="full"])) .assistant-companion{animation:none;transform:translateX(calc(100cqi - var(--assistant-size)));will-change:auto}:where(html:not([data-motion="full"])) .assistant-launcher{transform:none;transition:none}:where(html:not([data-motion="full"])) .assistant-launcher img{animation:none;translate:none;scale:1}:where(html:not([data-motion="full"])) .portrait-flip{transition-duration:.01ms}:where(html:not([data-motion="full"])) .assistant-thinking i{animation:none;opacity:.7}}html[data-motion="reduced"] .assistant-companion{animation:none;transform:translateX(calc(100cqi - var(--assistant-size)));will-change:auto}html[data-motion="reduced"] .assistant-launcher{transform:none;transition:none}html[data-motion="reduced"] .assistant-launcher img{animation:none;translate:none;scale:1}
 </style>
+  <style id="profile-styles">
+html:not(:is([data-home-view="portfolio"],[data-section-entry],:not([data-home-view]):has(#portfolio-toggle:checked))) :is(.site-header,.mobile-nav,.portfolio-footer,.skip-link[href="#top"],#top > :not(.profile)),html:is([data-home-view="portfolio"],[data-section-entry],:not([data-home-view]):has(#portfolio-toggle:checked)) :is(.profile,.profile-skip),html[data-home-view] .view-fallback,html:not([data-home-view]) [data-view-switch]{display:none !important}#portfolio-toggle{position:absolute;width:1px;height:1px;clip-path:inset(50%)}#portfolio-toggle:focus-visible ~ main label.view-fallback{outline:3px solid var(--ink);outline-offset:4px}html[data-layout="reader"][data-home-view="profile"] main{padding-block-start:0}.profile{--profile-body:color-mix(in srgb,var(--ink) 92%,var(--paper));--profile-link:#9e421b;max-width:68rem;margin:auto;padding:clamp(1.75rem,4vw,3rem) 1.75rem 2rem;color:var(--profile-body);font:400 1rem/1.5 var(--body);overflow-wrap:anywhere}html:not([data-theme="original"],[data-theme="dark"],[data-contrast="high"]) .profile{--ink:#222222;--profile-heading:#393939;--profile-body:#727272;--muted:var(--profile-body);--line:#e5e5e5}html[data-theme="dark"] .profile{--profile-link:#f3b28d;color-scheme:dark}html[data-contrast="high"] .profile{--profile-body:var(--ink)}.profile :is(h1,h2,h3){color:var(--ink)}.profile :is(h2,.profile-email){scroll-margin-top:2rem}.profile-heading,.profile-tools,.profile-index,.profile-links,.profile-end{display:flex;align-items:center;flex-wrap:wrap}.profile-heading,.profile-end{justify-content:space-between;gap:1rem}.profile h1{margin:0;font:700 clamp(2rem,4vw,2.25rem)/1.12 var(--display);letter-spacing:-.035em}.profile h2{margin:0 0 1.25rem;color:var(--profile-heading,var(--ink));font:700 1.3125rem/1.1 var(--display);letter-spacing:-.02em}.profile h3{margin:0;font:600 1rem/1.4 var(--body)}.profile p{margin:0 0 1.25rem;text-wrap:pretty}.profile p:last-of-type{margin-bottom:0}@media (min-width:64rem){html:not([data-layout="reader"],[data-text-scale="115"],[data-text-scale="130"],[data-dyslexia-spacing="on"]) .profile-content p:not(.profile-meta){text-align:justify;text-wrap:wrap}}.profile a{color:var(--profile-link);font-weight:400;text-decoration:none;border-radius:.2rem}html[data-contrast="high"] .profile a{color:var(--accent-text)}.profile a:is(:hover,:focus-visible),.profile-return:is(:hover,:focus-visible){background:color-mix(in srgb,var(--ink) 9%,var(--paper))}.profile-identity a:is(:hover,:focus-visible){text-decoration-line:underline;text-underline-offset:.2em}.profile :is(a,button):focus-visible,.profile-return:focus-visible{outline:3px solid var(--ink);outline-offset:3px}.profile a .icon{flex-shrink:0;width:1.12em;height:1.12em;stroke-width:1.8}.profile-tools{gap:.5rem;max-width:100%;margin-inline-start:auto}.profile-switch,.profile-return{display:inline-flex;gap:.5rem;align-items:center;min-height:44px;font:500 .9375rem/1.4 var(--body);color:var(--ink);border:0;background:transparent;padding:0;cursor:pointer}.profile-switch,.profile-tools .display-trigger{position:relative;justify-content:center;width:44px;height:44px;padding:0;border-radius:50%}.profile-tools .display-trigger span{display:none}.profile-tools .display-trigger{border-color:color-mix(in srgb,var(--ink) 30%,var(--paper))}.profile-tools .display-trigger:hover{border-color:var(--ink)}.profile-switch{border:1px solid var(--ink);background:var(--ink);color:var(--paper)}.profile-switch svg,.profile-tools .display-trigger svg{width:21px;height:21px}.profile-switch:hover{box-shadow:0 0 0 4px color-mix(in srgb,var(--ink) 14%,transparent)}.profile-tools:not([data-dismissed]) :is(.profile-switch,.display-trigger):hover::after,.profile-tools:not([data-dismissed],:has(:hover)) :is(.profile-switch,.display-trigger):focus-visible::after{content:attr(aria-label);position:absolute;z-index:4;top:calc(100% + .5rem);right:0;padding:.45rem .7rem;border-radius:.4rem;color:var(--paper);background:var(--ink);font:500 .875rem/1.35 var(--body);width:max-content;max-width:min(13rem,60vw);text-align:center;pointer-events:none}.live-presence .profile-online,.live-presence .profile-people,.profile-tools .live-presence-label{display:none}.profile-tools .profile-online,.profile-tools .profile-people{display:inline-block}.profile-tools .live-counter{margin-right:.5rem}.profile-tools .live-presence{position:relative;min-height:44px;gap:.6rem;padding:.25rem;color:var(--profile-body);font:500 .9375rem/1.4 var(--body);font-variant-numeric:tabular-nums;white-space:normal}.profile-tools .profile-people{width:1.35rem;height:1.35rem;flex-shrink:0}.profile-tools .live-presence-dot{position:absolute;left:1.25rem;top:calc(50% - .7rem);width:.45rem;height:.45rem;box-shadow:0 0 0 2px var(--paper)}.profile-tools .live-presence-dot[data-state="connected"]{background:#24844b}[data-theme="dark"] .profile-tools .live-presence-dot[data-state="connected"]{background:#7fdb9e}.profile-tools .live-presence-list{top:100%;width:min(18rem,85vw);min-width:0;max-height:50vh;overflow:auto}.profile-tools .live-presence-list:empty{display:none}.profile-return{position:absolute;bottom:calc(100% + .5rem);left:0}.profile-columns,.profile-index,.profile section,.profile-end{border-top:1px solid var(--line);margin-top:1.25rem;padding-top:1.25rem}.profile-columns{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:1.25rem}.profile-identity{display:grid;grid-template-columns:min(38%,10rem) minmax(0,1fr);align-items:center;column-gap:1.5rem}.profile-portrait{grid-row:span 2;min-width:0}.profile-photo-stage{--photo-trigger-inset:8px;--photo-trigger-size:44px;position:relative;overflow:hidden;border-radius:.375rem}.profile-photo{display:block;width:100%;height:auto;aspect-ratio:3 / 4;object-fit:cover;border-radius:.375rem}.profile-photo-stack,.profile-photo-layer{position:absolute;inset:0;pointer-events:none}.profile-photo-stack{z-index:0}.profile-photo-layer{display:block;width:100%;height:100%;object-fit:cover}.profile-photo-trigger{position:absolute;z-index:1;right:var(--photo-trigger-inset);bottom:var(--photo-trigger-inset);width:var(--photo-trigger-size);height:var(--photo-trigger-size);place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:white;cursor:pointer}.profile-photo-trigger:not([hidden]){display:grid}.profile-photo-trigger[aria-disabled="true"]{cursor:progress}.profile-photo-ball{width:30px;height:30px;border-radius:50%;background:var(--photo-ball-light);transform-origin:center}.profile-photo-droplets{position:absolute;inset:0;pointer-events:none}.profile-photo-droplets > span{position:absolute;inset:0;width:var(--drop-size,7px);height:var(--drop-size,7px);margin:auto;border-radius:50%;background:var(--photo-drop-light);opacity:0;transform-origin:center}.profile-photo-droplets > span:nth-child(even){background:var(--photo-drop-dark)}.profile .profile-photo-trigger:focus-visible{outline-color:white;box-shadow:0 0 0 3px #191817}.profile-photo-status{display:block;margin-top:.25rem;font-size:.875rem}.profile-photo-status:not([data-error]){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.profile-email{justify-self:start;font-size:.875rem}.profile-meta,.profile-end,.profile dt time{color:var(--muted);font-size:.875rem}.profile p.profile-meta{margin:.25rem 0 0}.profile-index{gap:.5rem 1rem}.profile-index strong{color:var(--profile-heading,var(--ink))}.profile-content .profile-links{margin-top:.5rem}.profile-links{gap:0 1rem}.profile-links a,.profile-email,.profile-end a{display:inline-flex;align-items:center;gap:.45em;max-width:100%;min-height:44px}.profile-links a{font-size:.9375rem}.profile-identity .profile-links{flex-direction:column;align-items:start}.profile-identity .icon{color:var(--profile-body)}.profile dl{display:grid;grid-template-columns:min(9rem,32%) minmax(0,1fr);gap:.9375rem 1.25rem;margin:0}.profile dd{margin:0;text-wrap:pretty}.profile-end{padding-top:.5rem}html[data-layout="reader"] .profile{padding-inline:0}@media (min-width:760px){html:not([data-layout="reader"]) .profile-columns{grid-template-columns:14rem minmax(0,1fr);gap:clamp(2rem,5vw,3.75rem)}html:not([data-layout="reader"]) .profile-identity{display:block}html:not([data-layout="reader"]) .profile-portrait{margin-bottom:.625rem}}@media (min-width:760px) and (min-height:40rem){html:not([data-layout="reader"],[data-text-scale="115"],[data-text-scale="130"],[data-dyslexia-spacing="on"]) .profile-identity{position:sticky;top:1.5rem}}@media (hover:hover) and (pointer:fine){.profile-links a,.profile-email,.profile-end a{min-height:2.25rem}}@media (max-width:380px){.profile-identity{grid-template-columns:34% minmax(0,1fr);column-gap:.75rem}}@media (max-width:350px){html[data-text-scale="130"] .profile-email .icon{display:none}}@media (max-width:560px),(min-width:760px) and (max-width:880px){.profile dl{grid-template-columns:minmax(0,1fr);gap:.125rem}.profile dd + dt{margin-top:.875rem}}@media (max-width:800px){.profile-return{position:static;margin:-1.5rem 0 .5rem}}html:is([data-layout="reader"],[data-text-scale="115"],[data-text-scale="130"],[data-dyslexia-spacing="on"]) .profile-return{position:static;margin:0 0 .75rem}@media (max-width:620px){.profile{padding-inline:1.125rem}.profile-portrait{grid-row:auto}.profile-email{grid-column:1 / -1;margin-top:.5rem}.profile h1{flex-basis:100%}.profile-tools{width:100%}.profile-tools .live-counter{margin-right:auto;max-width:calc(100% - 88px - 1rem)}.profile-tools .live-presence-list{right:auto;left:0}}@media (forced-colors:active){.profile-switch,.profile-tools .display-trigger{color:ButtonText;border-color:ButtonText}.profile .profile-photo-trigger:focus-visible{outline-color:Highlight}.profile-photo-ball{background:ButtonFace;outline:2px solid ButtonText}.profile-photo-trigger .profile-photo-droplets > span{background:ButtonText}}html[data-switching]{--view-ease:cubic-bezier(.65,0,.16,1)}html[data-switching]::view-transition{background:var(--paper)}html[data-switching] :is(h1,[data-view-switch]):focus{outline:none}html[data-switching] .hero-copy{view-transition-name:portfolio-copy}html[data-switching]::view-transition-group(portfolio-copy){z-index:1}html[data-switching]::view-transition-new(portfolio-copy){animation:portfolio-arrive .52s .3s cubic-bezier(.18,.8,.28,1) both}html[data-switching]::view-transition-old(portfolio-copy){animation:portfolio-arrive .28s ease-out reverse both}@keyframes portfolio-arrive{from{transform:translateY(2rem);opacity:0}to{transform:none;opacity:1}}html[data-switching]::view-transition-group(root){animation-duration:.8s}html[data-switching]::view-transition-old(root),html[data-switching]::view-transition-new(root){mix-blend-mode:normal}html[data-switching]::view-transition-old(root){animation:profile-depart .3s ease-in both}html[data-switching]::view-transition-new(root){animation:profile-unfold .8s var(--view-ease) both}html[data-switching="profile"]::view-transition-old(root){animation:profile-unfold .75s var(--view-ease) reverse both;z-index:1}html[data-switching="profile"]::view-transition-new(root){animation:profile-depart .48s .28s ease-in reverse both}@keyframes profile-depart{to{transform:translate(-4%,3%) scale(.97);opacity:0}}@keyframes profile-unfold{from{clip-path:polygon(100% 0,100% 0,100% 0,100% 0,100% 0)}50%{clip-path:polygon(0 0,100% 0,100% 100%,100% 100%,0 0)}to{clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 100%)}}@media (max-width:800px){html[data-switching] .hero-copy{view-transition-name:none}html[data-switching]::view-transition-old(root),html[data-switching]::view-transition-new(root){mask-size:240% 240%;animation:profile-sweep .75s var(--view-ease) both}html[data-switching="profile"]::view-transition-old(root),html[data-switching="profile"]::view-transition-new(root){animation-direction:reverse}html[data-switching="portfolio"]::view-transition-old(root),html[data-switching="profile"]::view-transition-new(root){mask-image:linear-gradient(to top right,black 46%,transparent 49%)}html[data-switching="portfolio"]::view-transition-new(root),html[data-switching="profile"]::view-transition-old(root){mask-image:linear-gradient(to top right,transparent 51%,black 54%)}@keyframes profile-sweep{from{mask-position:0% 100%}to{mask-position:100% 0%}}}@media (min-width:801px){html[data-switching] :is(.profile-photo,.portrait-frame){view-transition-name:exhibition}html[data-switching]::view-transition-group(exhibition){z-index:2;animation-duration:.85s;animation-timing-function:var(--view-ease)}html[data-switching]::view-transition-old(exhibition),html[data-switching]::view-transition-new(exhibition){height:100%;mix-blend-mode:normal;animation:none}html[data-switching]::view-transition-image-pair(exhibition){animation:fold-corners .85s var(--view-ease) both}html[data-switching="profile"]::view-transition-image-pair(exhibition){animation-direction:reverse}@keyframes fold-corners{from{clip-path:polygon(0 0,100% 0,100% 0,100% 100%,0 100%,0 100%)}to{clip-path:polygon(0 0,90% 0,100% 7.5%,100% 100%,10% 100%,0 92.5%)}}html[data-switching]::view-transition-new(exhibition){animation:profile-unfold .65s .1s var(--view-ease) both}html[data-switching="profile"]::view-transition-old(exhibition){z-index:1;animation:profile-unfold .65s var(--view-ease) reverse both}html[data-switching="profile"]::view-transition-new(exhibition){animation:none}}
+</style>
 </head>
 
 <body>
+  <a class="skip-link profile-skip" href="#profile">Skip to profile</a>
   <a class="skip-link" href="#top">Skip to content</a>
 <div id="loader" role="region" aria-label="Welcome intro">
   <div class="ld-top" aria-hidden="true">Sujeet<i>.</i></div>
@@ -441,7 +450,8 @@ html[data-text-scale="100"]{font-size:100%}html[data-text-scale="115"]{font-size
       document.removeEventListener('display-preferences:change', onMotionChange);
       skip.removeEventListener('click', onSkip);
       if (moveFocus || focusWasInside) {
-        const heading = document.getElementById('hero-title');
+        const profile = document.getElementById('profile-title');
+        const heading = profile?.getClientRects().length ? profile : document.getElementById('hero-title');
         if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus({ preventScroll: true }); }
       }
       root.dataset.loaderDone = 'true';
@@ -603,6 +613,28 @@ html[data-text-scale="100"]{font-size:100%}html[data-text-scale="115"]{font-size
     <symbol id="icon-person" viewBox="0 0 24 24">
       <circle cx="12" cy="7" r="4" /><path d="M4 21v-2a8 8 0 0 1 16 0v2" />
     </symbol>
+    <symbol id="icon-layers" viewBox="0 0 24 24">
+      <path d="m12 3 10 5-10 5L2 8Z M2 12l10 5 10-5M2 16l10 5 10-5"/>
+    </symbol>
+    <symbol id="icon-people" viewBox="0 0 24 24">
+      <circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a7 5 0 0 1 14 0v1M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5c2.4.8 4 2.4 4 4.5v1"/>
+    </symbol>
+    <symbol id="icon-document" viewBox="0 0 24 24">
+      <path d="M5 2.5h9l5 5v14H5zM14 2.5v5h5M8.5 12h7m-7 4h5"/>
+    </symbol>
+    <symbol id="icon-notebook" viewBox="0 0 24 24">
+      <rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 7h4m-4 5h4m-4 5h4m4-9h5m-5 4h3"/>
+    </symbol>
+    <!-- Google Scholar path from Simple Icons: https://github.com/simple-icons/simple-icons/blob/develop/icons/googlescholar.svg -->
+    <symbol id="icon-google-scholar" viewBox="0 0 24 24">
+      <path fill="currentColor" stroke="none" d="M5.242 13.769L0 9.5 12 0l12 9.5-5.242 4.269C17.548 11.249 14.978 9.5 12 9.5c-2.977 0-5.548 1.748-6.758 4.269zM12 10a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"/>
+    </symbol>
+    <symbol id="icon-data" viewBox="0 0 24 24">
+      <ellipse cx="12" cy="5.5" rx="8" ry="3.5"/><path d="M4 5.5v13c0 4.6 16 4.6 16 0v-13M4 12c0 4.6 16 4.6 16 0"/>
+    </symbol>
+    <symbol id="icon-link" viewBox="0 0 24 24">
+      <path d="m10 6 2-2a5.7 5.7 0 0 1 8 8l-2 2M6 10l-2 2a5.7 5.7 0 0 0 8 8l2-2M8 16l8-8"/>
+    </symbol>
     <symbol id="icon-mail" viewBox="0 0 24 24">
       <rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 6 9 7 9-7" />
     </symbol>
@@ -650,6 +682,7 @@ html[data-text-scale="100"]{font-size:100%}html[data-text-scale="115"]{font-size
       <path fill="var(--youtube-play, transparent)" stroke="none" d="M232.145 175.185 374.884 256.39 232.145 337.591Z" />
     </symbol>
   </svg>
+  <input class="view-fallback" type="checkbox" id="portfolio-toggle" autocomplete="off" aria-label="Interactive portfolio">
   <header class="site-header">
     <div class="header-content">
       <a class="wordmark" href="#top" aria-label="Sujeet Khadka home">S<span>u</span>jeet<span class="dot">.</span></a>
@@ -665,8 +698,10 @@ html[data-text-scale="100"]{font-size:100%}html[data-text-scale="115"]{font-size
         <div class="live-presence-wrap">
           <div class="live-counter">
             <button class="live-presence" type="button" aria-expanded="false" aria-controls="presence-panel" aria-haspopup="dialog" disabled>
+              <svg class="icon profile-people" aria-hidden="true"><use href="#icon-people"></use></svg>
               <span class="live-presence-dot" data-state="connecting" aria-hidden="true"></span>
               <span class="live-presence-label">Live studio</span>
+              <span class="profile-online">Connecting…</span>
             </button>
             <div class="live-presence-list" id="live-presence-list" role="status"
               aria-label="Anonymous visitors currently on this page"></div>
@@ -746,6 +781,109 @@ html[data-text-scale="100"]{font-size:100%}html[data-text-scale="115"]{font-size
   </aside>
 
   <main id="top" tabindex="-1">
+    <article class="profile" id="profile" aria-labelledby="profile-title" tabindex="-1">
+      <header class="profile-heading">
+        <h1 id="profile-title">Sujeet Khadka</h1>
+        <div class="profile-tools">
+          <button class="profile-switch" type="button" data-view-switch="portfolio" aria-label="Interactive portfolio">
+            <svg class="icon" aria-hidden="true"><use href="#icon-layers"></use></svg>
+          </button>
+          <label class="profile-switch view-fallback" for="portfolio-toggle" aria-label="Interactive portfolio">
+            <svg class="icon" aria-hidden="true"><use href="#icon-layers"></use></svg>
+          </label>
+        </div>
+      </header>
+      <div class="profile-columns">
+        <div class="profile-identity">
+          <div class="profile-portrait">
+            <div class="profile-photo-stage">
+              <img class="profile-photo" src="assets/images/sujeet-at-exhibition.jpeg?v=8449d193e9e6" width="960" height="1280"
+                alt="Sujeet Khadka looking at a drawing at an exhibition" decoding="async"
+                data-photo-transition="iris" data-ball-colors="#ec6534 #176a86">
+              <div class="profile-photo-stack"></div>
+              <button class="profile-photo-trigger" type="button" aria-label="Next photo" title="Next photo" hidden>
+                <span class="profile-photo-ball" aria-hidden="true"></span>
+                <span class="profile-photo-droplets" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                </span>
+              </button>
+            </div>
+            <span class="profile-photo-status" role="status"></span>
+            <template id="profile-photos">
+              <img src="assets/images/profile/gallery.jpg?v=d4024a34232f" alt="Sujeet beside a red and black circular artwork"
+                data-photo-transition="diagonal" data-ball-colors="#e74765 #187e9e">
+              <img src="assets/images/profile/mirror.jpg?v=9bbe57441d1f" alt="Sujeet reflected in a red street mirror"
+                data-photo-transition="mirror" data-ball-colors="#24bda6 #cf375a">
+              <img src="assets/images/profile/friends.jpg?v=1471f4f32574" alt="A group of friends posing for a mirror photo"
+                data-photo-transition="dissolve" data-ball-colors="#f5bf45 #4069ce">
+              <img src="assets/images/profile/temple.jpg?v=f5d4e1f60b09" alt="Sujeet on the stone steps of a brick temple"
+                data-photo-transition="rise" data-ball-colors="#54bcec #de6d3a">
+              <img src="assets/images/profile/art-shop.jpg?v=9f70a5c2f622" alt="A staircase overlooking paintings and prints in an art shop"
+                data-photo-transition="turn" data-ball-colors="#537de5 #f0c153">
+              <img src="assets/images/profile/waterfall.jpg?v=88fd29cd13e0" alt="Sujeet beside a waterfall surrounded by greenery"
+                data-photo-transition="fall" data-ball-colors="#4acb80 #2899c0">
+            </template>
+          </div>
+          <div class="profile-links">
+            <a href="docs/Sujeet_Khadka_Resume.pdf"><svg class="icon" aria-hidden="true"><use href="#icon-document"></use></svg>Résumé (PDF)</a>
+            <a href="https://github.com/Suj8kafka"><svg class="icon" aria-hidden="true"><use href="#icon-github"></use></svg>GitHub</a>
+            <a href="https://www.linkedin.com/in/sujeet-khadka-230227235/"><svg class="icon" aria-hidden="true"><use href="#icon-linkedin"></use></svg>LinkedIn</a>
+            <a href="https://scholar.google.com/scholar?q=%22Designing+Lightweight+Mobile+Games+for+Legacy+Android+Devices%22"><svg class="icon" aria-hidden="true"><use href="#icon-google-scholar"></use></svg>Google Scholar search</a>
+            <a href="/blog/"><svg class="icon" aria-hidden="true"><use href="#icon-notebook"></use></svg>Notebook</a>
+          </div>
+          <a class="profile-email" id="profile-contact"
+            href="mailto:email@sujeetkhadka.com.np"><svg class="icon" aria-hidden="true"><use href="#icon-mail"></use></svg><span>email@sujeetkhadka.com.np</span></a>
+        </div>
+        <div class="profile-content">
+          <div class="profile-intro">
+            <h2 id="profile-overview">Overview</h2>
+            <p>I’m a UI/UX and product designer based in Lalitpur, Nepal. I design mobile apps and games, from the first sketches through usability testing.</p>
+            <p>After redesigning <a href="/blog/carrom-karrom/">Carrom Karrom</a>, I studied how it runs on older Android phones. I wanted to know whether a small download also means low memory use during play.</p>
+          </div>
+          <nav class="profile-index" aria-label="Profile sections">
+            <strong>Links</strong>
+            <a href="#profile-research">Research</a>
+            <a href="#profile-projects">Projects</a>
+            <a href="#profile-writing">Writing</a>
+          </nav>
+          <section aria-labelledby="profile-research">
+            <h2 id="profile-research" tabindex="-1">Research</h2>
+            <p>Carrom Karrom’s listed download size was 14.20 MB. On the two phones I tested, the game used 275 to 375 MiB of memory during play. I also looked at launch times and which devices players used.</p>
+            <h3><a href="/research/">Designing Lightweight Mobile Games for Legacy Android Devices</a></h3>
+            <p class="profile-meta">Sujeet Khadka · Independent preprint · <time datetime="2026-11">November 2026</time></p>
+            <div class="profile-links">
+              <a href="/research/Designing_for_Legacy_Android_Devices_v2_2_Zenodo_FINAL.pdf"><svg class="icon" aria-hidden="true"><use href="#icon-document"></use></svg>Paper (PDF)</a>
+              <a href="https://doi.org/10.5281/zenodo.24742185"><svg class="icon" aria-hidden="true"><use href="#icon-link"></use></svg>Zenodo</a>
+              <a href="https://github.com/Suj8kafka/carrom-karrom-research"><svg class="icon" aria-hidden="true"><use href="#icon-data"></use></svg>Data and analysis</a>
+            </div>
+          </section>
+          <section aria-labelledby="profile-projects">
+            <h2 id="profile-projects" tabindex="-1">Selected projects</h2>
+            <dl>
+              <dt><a href="https://aamacure.com">Aama Cure</a></dt>
+              <dd>I designed and tested flows for a maternity care app for Nepali mothers.</dd>
+              <dt><a href="/blog/carrom-karrom/">Carrom Karrom</a></dt>
+              <dd>I redesigned the interface and drew the game assets in Figma.</dd>
+              <dt><a href="/blog/2048-ux-case-study/">2048</a></dt>
+              <dd>I explored how undo and visual feedback change the feel of a move.</dd>
+            </dl>
+          </section>
+          <section aria-labelledby="profile-writing">
+            <h2 id="profile-writing" tabindex="-1">Writing</h2>
+            <dl>
+              <dt><time datetime="2026-06-03">Jun 2026</time></dt>
+              <dd><a href="https://medium.com/design-bootcamp/why-linkedin-and-reddit-intentionally-broke-the-enter-key-951a26a0970f">Why LinkedIn and Reddit intentionally broke the ‘enter’ key</a></dd>
+              <dt><time datetime="2026-05-08">May 2026</time></dt>
+              <dd><a href="https://medium.com/design-bootcamp/the-great-ui-shrink-is-minimalism-a-design-philosophy-or-a-corporate-trap-ee8e1cfe80e1">The great UI shrink: is minimalism a design philosophy or a corporate trap?</a></dd>
+            </dl>
+          </section>
+        </div>
+      </div>
+      <div class="profile-end">
+        <a href="/privacy/">Privacy &amp; policy</a>
+        <a href="#profile">Back to top</a>
+      </div>
+    </article>
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-landscape decorative-only" aria-hidden="true">
         <svg class="hero-landscape-layer landscape-far decorative-only" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMax slice" focusable="false">
@@ -776,6 +914,13 @@ html[data-text-scale="100"]{font-size:100%}html[data-text-scale="115"]{font-size
         </svg>
       </div>
       <div class="hero-copy">
+        <button class="profile-return" type="button" data-view-switch="profile">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 12H4m7-7-7 7 7 7"/>
+          </svg>
+          Plain profile
+        </button>
+        <label class="profile-return view-fallback" for="portfolio-toggle">Plain profile</label>
         <p class="eyebrow"><span class="status-dot"></span> UI/UX &amp; product designer · Nepal</p>
         <h1 id="hero-title">Clearer mobile experiences,<br><em>from idea to release.</em></h1>
         <p class="hero-intro">I’m Sujeet Khadka, a UI/UX designer based in Lalitpur, Nepal. I design mobile products
@@ -1320,8 +1465,8 @@ html[data-text-scale="100"]{font-size:100%}html[data-text-scale="115"]{font-size
     </svg>
   </div>
   <span class="page-design-status" role="status"></span>
-  <script type="module" src="assets/js/enhancements.js?v=706acfd41d80"></script>
-  <script type="module" src="assets/js/portfolio.bundle.js?v=c53ba09b2b00"></script>
+  <script type="module" src="assets/js/enhancements.js?v=20261218-profile-ball"></script>
+  <script type="module" src="assets/js/portfolio.bundle.js?v=180c3ebd030d"></script>
 </body>
 
 </html>

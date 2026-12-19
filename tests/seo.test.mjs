@@ -77,7 +77,8 @@ test('the homepage clearly targets junior UI/UX designer searches in Nepal', () 
   const profile = entities.find(item => item['@type'] === 'ProfilePage');
   assert.equal(title, 'Sujeet Khadka | Product & UI/UX Designer in Nepal');
   assert.match(meta(homepage, 'description'), /junior UI\/UX designer in Lalitpur, Nepal/i);
-  assert.equal(text(homepage.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1]), 'Clearer mobile experiences,from idea to release.');
+  assert.equal(text(homepage.match(/<h1 id="profile-title">([\s\S]*?)<\/h1>/)[1]), 'Sujeet Khadka');
+  assert.equal(text(homepage.match(/<h1 id="hero-title">([\s\S]*?)<\/h1>/)[1]), 'Clearer mobile experiences,from idea to release.');
   assert.match(text(homepage.match(/<p class="hero-intro">([\s\S]*?)<\/p>/)[1]), /Sujeet Khadka.*research.*interaction design/i);
   assert.equal(person.jobTitle, 'Junior UI/UX and Product Designer');
   assert.equal(profile.name, title);

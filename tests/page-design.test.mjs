@@ -16,6 +16,23 @@ test('the outline projects all four corners including a nonuniform reshape', () 
   }
 });
 
+test('only empty page space can cycle the cursor, including after a dialog backdrop closes', () => {
+  const outline = { querySelector: () => null, querySelectorAll: () => [] };
+  const ui = { querySelector: selector => selector === '.page-design-outline' ? outline : null };
+  const document = { documentElement: {}, querySelector: selector => selector === '.page-design' ? ui : null };
+  const design = createPageDesign({ document, window: {} });
+  function click(...ancestors) {
+    return { target: { closest: selector => selector.split(', ').find(part => ['body', ...ancestors].includes(part)) } };
+  }
+
+  // The dialog has already lost its open state by the time the click bubbles to the cursor controller.
+  assert.equal(design.isEmptySpace(click('.presence-panel-backdrop', '.presence-panel')), false);
+  assert.equal(design.isEmptySpace(click('.skill-modal-backdrop', '.skill-modal', 'main')), false);
+  assert.equal(design.isEmptySpace(click('button', '.site-header')), false);
+  assert.equal(design.isEmptySpace(click('button', '[role="dialog"]', '.presence-panel')), false);
+  assert.equal(design.isEmptySpace(click('main')), true);
+});
+
 test('the activation hint follows the mouse for five seconds and shortcuts reset or exit', () => {
   function target(extra = {}) {
     const listeners = new Map();

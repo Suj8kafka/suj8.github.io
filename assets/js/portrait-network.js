@@ -209,6 +209,10 @@ export function createPortraitNetwork({ document, window }) {
     listen(control, 'click', () => show(!active));
     listen(control, 'keydown', event => { if (event.key === 'Escape') show(false); });
     listen(document, 'visibilitychange', () => { if (document.hidden && interactive) show(false); });
+    listen(document, 'home-view:change', () => {
+      hovering = focused = false;
+      if (interactive) show(false, true);
+    });
     listen(motion, 'change', configure);
     listen(document, 'display-preferences:change', configure);
     listen(hover, 'change', configure);

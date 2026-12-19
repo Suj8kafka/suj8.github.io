@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
 import { initializeAuth, inMemoryPersistence, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
-import { createLiveCursors, cursorColor } from "./live-cursors.js?v=20261123-performance";
+import { createLiveCursors, cursorColor } from "./live-cursors.js?v=20261216-profile";
 import { firebaseConfig } from "./firebase-config.js";
 import {
   getDatabase,
@@ -14,6 +14,7 @@ import {
 } from "./firebase-database.js";
 
 const presenceLabel = document.querySelector(".live-presence-label");
+const onlineLabel = document.querySelector(".profile-online");
 const presenceDot = document.querySelector(".live-presence-dot");
 const presenceButton = document.querySelector(".live-presence");
 const presenceList = document.querySelector(".live-presence-list");
@@ -23,7 +24,7 @@ const countryChart = document.querySelector(".country-chart");
 const cursorToggle = document.querySelector("[data-live-cursors]");
 const visitorNumber = Math.floor(1000 + Math.random() * 9000);
 let presenceRef = null;
-let currentSection = "hero";
+let currentSection = document.documentElement.dataset?.homeView === 'profile' ? 'profile' : 'hero';
 let visitorCountry = "Location unavailable";
 let visitorLocation = "Location unavailable";
 let visitorLocationSource = "ip";
@@ -77,9 +78,10 @@ function publishPresence() {
   });
 }
 
-function setPresenceStatus(message, state = "connected") {
+function setPresenceStatus(message, state = "connected", online = message) {
   if (!presenceLabel || !presenceDot) return;
   presenceLabel.textContent = message;
+  if (onlineLabel && onlineLabel.textContent !== online) onlineLabel.textContent = online;
   presenceDot.dataset.state = state;
 }
 
@@ -119,6 +121,7 @@ async function announcePresence() {
 }
 
 function getSectionAtViewportCenter() {
+  if (document.documentElement.dataset?.homeView === 'profile') return 'profile';
   const target = window.innerHeight * 0.38;
   const section = [...document.querySelectorAll("main > section[id]")].find((element) => {
     const bounds = element.getBoundingClientRect();
@@ -225,7 +228,9 @@ function refreshPresenceView() {
   }
   liveCursors.render(visitors, presenceRef?.key);
   const count = Object.keys(visitors).filter((uid) => uid !== presenceRef?.key).length;
-  setPresenceStatus(count === 0 ? "You’re here alone" : `${count} other${count === 1 ? "" : "s"} here`);
+  // This page has already announced itself, even if the snapshot hasn't caught up.
+  setPresenceStatus(count === 0 ? "You’re here alone" : `${count} other${count === 1 ? "" : "s"} here`,
+    "connected", `${count + 1} online`);
   // Expire stale rows when needed; idle pages do not need a one-second render loop.
   if (Number.isFinite(nextExpiry)) expiryTimer = window.setTimeout(refreshPresenceView, nextExpiry + 1);
 }
@@ -370,6 +375,7 @@ function queueViewportUpdate() {
 }
 listen(window, "scroll", queueViewportUpdate, { passive: true });
 listen(window, "resize", queueViewportUpdate, { passive: true });
+listen(document, "home-view:change", queueViewportUpdate);
 
 listen(window, "pagehide", (event) => {
   isLeaving = true;

@@ -99,13 +99,14 @@ test('blog filtering leaves themes to Display preferences and cleanup releases o
 
 test('all migrated pages are static, indexable, linked locally and share the portfolio styles', () => {
   const sitemap = read('sitemap.xml');
+  const styleVersion = createHash('sha256').update(read('assets/css/blog.css')).digest('hex').slice(0, 12);
   for (const path of pages) {
     const html = read(path);
     assert.equal([...html.matchAll(/<h1\b/g)].length, 1, path);
     assert.match(html, /<main[^>]+id="blog-main"[^>]+tabindex="-1"/);
     assert.match(html, /href="#blog-main">Skip to content/);
     assert.match(html, /\/assets\/css\/site\.css\?v=/);
-    assert.match(html, /\/assets\/css\/blog\.css\?v=/);
+    assert.ok(html.includes(`/assets/css/blog.css?v=${styleVersion}"`), path);
     assert.doesNotMatch(html, /blog\.sujeetkhadka|tailwindcss/i);
     for (const [, attributes, content] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
       if (/\bsrc=/.test(attributes)) continue;
@@ -140,6 +141,25 @@ test('all migrated pages are static, indexable, linked locally and share the por
   assert.match(read('blog/carrom-karrom/index.html'), /Sagar Devkota/);
   assert.match(read('blog/nakka/index.html'), /The game is archived for now/);
   assert.doesNotMatch(read('index.html'), /href="https:\/\/blog\.sujeetkhadka\.com\.np/);
+});
+
+test('notebook anchors keep plain labels with decorative SVGs for directions and downloads', () => {
+  const sprite = read('assets/images/blog/link-arrows.svg');
+  for (const path of pages) {
+    const html = read(path);
+    assert.doesNotMatch(html.replace('<desc>→</desc>', ''), /[↗→←↓]/, path);
+    assert.doesNotMatch(html, /class="text-link"/, path);
+    assert.doesNotMatch(html.match(/<nav class="blog-nav"[\s\S]*?<\/nav>/)[0], /link-arrows\.svg/, path);
+    for (const [, attributes, direction] of html.matchAll(/<svg\b([^>]*)><use href="\/assets\/images\/blog\/link-arrows\.svg\?v=[a-f\d]{12}#([^"#]+)"><\/use><\/svg>/g)) {
+      assert.match(attributes, /aria-hidden="true" focusable="false"/);
+      assert.ok(sprite.includes(`<symbol id="${direction}"`));
+    }
+  }
+  const article = read('blog/carrom-karrom/index.html');
+  assert.match(article, /#left"><\/use><\/svg> All stories/);
+  assert.match(article, /Next: [^<]+ <svg[^>]+>[\s\S]*?#right"><\/use><\/svg><\/a>/);
+  const archive = read('blog/archive/index.html');
+  assert.match(archive, /download>Download the complete original blog \(ZIP\) <svg[^>]+><use[^>]+#down/);
 });
 
 test('every original article and lowercase pretty URL maps permanently to its new canonical route', () => {

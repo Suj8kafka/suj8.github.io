@@ -1,5 +1,5 @@
 export function scheduleAnalytics({ document, window,
-  analytics = () => import('./analytics.bundle.js?v=820b33c000bf') }) {
+  analytics = () => import('./analytics.bundle.js?v=53fa3b4001ef') }) {
   let started = false, destroyed = false, idle = 0, timer = 0, frame = 0;
   const listeners = [];
   const listen = (target, name, callback) => {

@@ -26,7 +26,8 @@ export function createLiveCursors({ document, window, onChange, now, enabled = (
   let destroyed = false;
   const nodes = new Map();
   const idleTimers = new Map();
-  const allowed = () => !destroyed && enabled() && !motionIsReduced(document.documentElement, motion);
+  const allowed = () => !destroyed && document.documentElement?.dataset?.homeView !== 'profile'
+    && enabled() && !motionIsReduced(document.documentElement, motion);
   const sections = () => [...document.querySelectorAll('main > section[id], main > section.hero')];
   const regions = () => [...document.querySelectorAll('main > section, .site-header, .footer-toolkit, .site-footer')]
     .map((element, index) => ({ element, key: `@${element.id || `region-${index}`}` }));
@@ -154,6 +155,7 @@ export function createLiveCursors({ document, window, onChange, now, enabled = (
   document.addEventListener('pointerleave', hide);
   motion?.addEventListener('change', onMotionChange);
   document.addEventListener('display-preferences:change', onMotionChange);
+  document.addEventListener('home-view:change', onMotionChange);
 
   return { color, get cursor() { return cursor; }, capture, hide, render, clear, destroy() {
     destroyed = true;
@@ -165,5 +167,6 @@ export function createLiveCursors({ document, window, onChange, now, enabled = (
     document.removeEventListener('pointerleave', hide);
     motion?.removeEventListener('change', onMotionChange);
     document.removeEventListener('display-preferences:change', onMotionChange);
+    document.removeEventListener('home-view:change', onMotionChange);
   } };
 }

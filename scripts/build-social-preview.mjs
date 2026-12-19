@@ -40,7 +40,7 @@ const html = `<!doctype html><html lang="en" data-theme="mono"><head><meta chars
   .hero-art { width: 330px; max-width: none; }
   .portrait-assistant, .portrait-flip, .portrait-front { display: block; position: static; transform: none; }
   .hero-landscape { display: block; }
-  .hero-engagement, .assistant-companion, .assistant-panel, .art-note,
+  .profile-return, .hero-engagement, .assistant-companion, .assistant-panel, .art-note,
   .portrait-hint, .portrait-reveal-control, .hero .icon { display: none !important; }
   .hero-actions { margin-top: 24px; }
   .hero-proof { margin-top: 24px; padding-top: 16px; }

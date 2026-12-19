@@ -191,11 +191,16 @@ export function createPortfolioAssistant({ document, window, fetchFn = window.fe
     if (button) ask(button.dataset.assistantQuestion);
   }
 
+  function onViewChange() {
+    if (root.hasAttribute('data-open')) closePanel();
+  }
+
   launcher.addEventListener('click', openPanel);
   closeButton.addEventListener('click', closePanel);
   form.addEventListener('submit', submit);
   suggestions.addEventListener('click', suggestedQuestion);
   document.addEventListener('keydown', keydown);
+  document.addEventListener('home-view:change', onViewChange);
 
   return {
     destroy() {
@@ -213,6 +218,7 @@ export function createPortfolioAssistant({ document, window, fetchFn = window.fe
       form.removeEventListener('submit', submit);
       suggestions.removeEventListener('click', suggestedQuestion);
       document.removeEventListener('keydown', keydown);
+      document.removeEventListener('home-view:change', onViewChange);
     }
   };
 }

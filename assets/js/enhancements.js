@@ -1,29 +1,34 @@
 import { motionIsReduced } from './display-state.js?v=20261123-performance';
 function script(document, src) {
   return new Promise((resolve, reject) => {
-    const element = document.createElement('script');
-    element.src = src; element.async = true;
-    element.onload = resolve;
-    element.onerror = () => reject(new Error(`Could not load ${src}`));
-    document.head.append(element);
+    const existing = document.querySelector?.(`script[src="${src}"]`);
+    const element = existing || document.createElement('script');
+    element.addEventListener('load', resolve, { once: true });
+    element.addEventListener('error', () => reject(new Error(`Could not load ${src}`)), { once: true });
+    if (!existing) {
+      element.src = src; element.async = true;
+      document.head.append(element);
+    }
   });
 }
 
 async function loadMotion(document, window) {
   if (!window.gsap) await script(document, 'assets/vendor/gsap/gsap.min.js');
   if (!window.ScrollTrigger) await script(document, 'assets/vendor/gsap/ScrollTrigger.min.js');
-  return import('./motion.js?v=20261125-motion-cleanup');
+  return import('./motion.js?v=20261216-profile');
 }
 
 export async function loadServices(document, {
-  presence = () => import('./firebase-presence.js?v=f675d6e45525'),
+  presence = () => import('./firebase-presence.js?v=20261216-profile-live'),
   availability = () => import('./availability-client.js')
 } = {}) {
   const live = Promise.resolve().then(presence).catch(error => {
     const label = document.querySelector('.live-presence-label');
+    const online = document.querySelector('.profile-online');
     const dot = document.querySelector('.live-presence-dot');
     const button = document.querySelector('.live-presence');
     if (label) label.textContent = 'Live presence unavailable';
+    if (online) online.textContent = 'Live presence unavailable';
     if (dot) dot.dataset.state = 'error';
     if (button) button.disabled = button.dataset?.analyticsReady !== 'true';
     console.warn('Live presence could not be loaded.', error);
@@ -33,12 +38,13 @@ export async function loadServices(document, {
 }
 
 export function scheduleEnhancements({ document, window, motion = () => loadMotion(document, window),
-  portrait = () => import('./portrait-network.js?v=20261123-performance'),
+  portrait = () => import('./portrait-network.js?v=20261216-profile'),
   services = () => loadServices(document) }) {
   let started = false, queued = false, destroyed = false, frame = 0, idle = 0, timer = 0;
   let imageReady = false, decoding = false, motionStarted = false;
   let servicesStarted = false, servicesQueued = false, servicesFrame = 0, servicesIdle = 0, servicesTimer = 0;
   const listeners = [];
+  const inProfile = () => document.documentElement.dataset?.homeView === 'profile';
   const listen = (target, name, callback) => {
     target.addEventListener(name, callback);
     listeners.push(() => target.removeEventListener(name, callback));
@@ -63,7 +69,7 @@ export function scheduleEnhancements({ document, window, motion = () => loadMoti
   }
   function run() {
     queued = false;
-    if (destroyed || started || document.hidden || document.documentElement.classList.contains('loader-running')) return;
+    if (destroyed || started || inProfile() || document.hidden || document.documentElement.classList.contains('loader-running')) return;
     started = true;
     const reduced = motionIsReduced(document.documentElement, window.matchMedia('(prefers-reduced-motion: reduce)'));
     const compact = window.matchMedia('(max-width: 800px)').matches;
@@ -72,7 +78,7 @@ export function scheduleEnhancements({ document, window, motion = () => loadMoti
       || (window.navigator.deviceMemory > 0 && window.navigator.deviceMemory <= 4)
       || (window.navigator.hardwareConcurrency > 0 && window.navigator.hardwareConcurrency <= 4);
     const startMotion = () => {
-      if (destroyed || motionStarted || document.hidden || motionIsReduced(document.documentElement, window.matchMedia('(prefers-reduced-motion: reduce)'))) return;
+      if (destroyed || motionStarted || inProfile() || document.hidden || motionIsReduced(document.documentElement, window.matchMedia('(prefers-reduced-motion: reduce)'))) return;
       motionStarted = true;
       launch(motion);
     };
@@ -87,17 +93,21 @@ export function scheduleEnhancements({ document, window, motion = () => loadMoti
     // Mobile/reduced-motion visitors keep the lightweight colour image, without 1,643 inline paths.
     let portraitStarted = false;
     const startPortrait = () => {
-      if (destroyed || portraitStarted || compact || !fine || constrained
+      if (destroyed || portraitStarted || inProfile() || compact || !fine || constrained
         || motionIsReduced(document.documentElement, window.matchMedia('(prefers-reduced-motion: reduce)'))) return;
       portraitStarted = true;
       launch(portrait);
     };
     listen(document, 'display-preferences:change', startPortrait);
+    listen(document, 'home-view:change', () => {
+      if (!compact || window.scrollY > 0) startMotion();
+      startPortrait();
+    });
     startPortrait();
   }
   function queue() {
     queueServices();
-    if (destroyed || started || queued || document.readyState !== 'complete' || document.hidden
+    if (destroyed || started || queued || inProfile() || document.readyState !== 'complete' || document.hidden
       || document.documentElement.dataset?.pageStyles === 'pending'
       || document.documentElement.classList.contains('loader-running')) return;
     if (!imageReady) {
@@ -120,6 +130,7 @@ export function scheduleEnhancements({ document, window, motion = () => loadMoti
   }
   listen(window, 'load', queue);
   listen(document, 'loader:done', queue);
+  listen(document, 'home-view:change', queue);
   listen(document, 'page-styles:ready', queue);
   listen(document, 'visibilitychange', queue);
   queue();

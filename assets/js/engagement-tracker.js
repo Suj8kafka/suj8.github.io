@@ -51,6 +51,10 @@ export function createEngagementTracker({ document, window, sections = [], send,
     frame = 0;
     if (destroyed || !eligible) return;
     account();
+    if (document.documentElement.dataset?.homeView === 'profile') {
+      activeSection = '';
+      return;
+    }
     const point = window.innerHeight * .38;
     const section = sections.find(section => {
       const bounds = section.getBoundingClientRect();
@@ -108,6 +112,7 @@ export function createEngagementTracker({ document, window, sections = [], send,
   listen(window, 'focus', refresh);
   listen(document, 'visibilitychange', refresh);
   listen(document, 'loader:done', refresh);
+  listen(document, 'home-view:change', queueViewport);
   listen(window, 'pagehide', () => {
     account(); flush(); leaving = true; eligible = false; stopTimer();
     window.cancelAnimationFrame(frame); frame = 0;

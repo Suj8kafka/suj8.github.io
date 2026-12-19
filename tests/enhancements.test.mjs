@@ -6,15 +6,16 @@ const flush = async () => { for (let index = 0; index < 5; index++) await Promis
 
 test('a blocked presence module shows an unavailable state while availability still loads', async context => {
   context.mock.method(console, 'warn', () => {});
-  const label = {}, dot = { dataset: {} }, button = {};
+  const label = {}, online = {}, dot = { dataset: {} }, button = {};
   let availabilityLoaded = false;
-  const document = { querySelector: selector => ({ '.live-presence-label': label, '.live-presence-dot': dot, '.live-presence': button })[selector] };
+  const document = { querySelector: selector => ({ '.profile-online': online, '.live-presence-label': label, '.live-presence-dot': dot, '.live-presence': button })[selector] };
   await loadServices(document, {
     presence: () => Promise.reject(new Error('Network unavailable')),
     availability: () => { availabilityLoaded = true; }
   });
   assert.equal(availabilityLoaded, true);
   assert.equal(label.textContent, 'Live presence unavailable');
+  assert.equal(online.textContent, 'Live presence unavailable');
   assert.equal(dot.dataset.state, 'error');
   assert.equal(button.disabled, true);
 });
@@ -99,6 +100,19 @@ test('desktop portrait is deferred with the intro and constrained/reduced-motion
     assert.equal(page.calls.includes('portrait'), false);
     assert.equal(page.calls.includes('motion'), !options.reduced);
   }
+});
+
+test('the plain profile connects services and defers decorative imports until the portfolio opens', async () => {
+  const page = preview({ compact: false, loader: true });
+  const root = page.document.documentElement;
+  root.dataset = { homeView: 'profile' };
+  page.finishLoader(); await flush(); page.paint(); page.paint(); page.background(); await flush();
+  assert.deepEqual(page.calls, ['services']);
+  root.dataset.homeView = 'portfolio';
+  page.document.dispatch('home-view:change');
+  await flush(); page.paint(); page.paint(); page.background(); await flush();
+  assert.deepEqual(page.calls, ['services', 'motion', 'portrait']);
+  page.controller.destroy();
 });
 
 test('failure of a motion enhancement does not prevent services or portrait startup', async context => {

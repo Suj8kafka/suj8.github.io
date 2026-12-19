@@ -30,6 +30,7 @@ test('every muted cursor color keeps white labels readable', () => {
 
 function cursorPage({ width = 1200, height = 800, heroTop = 100, heroHeight = 500 } = {}) {
   const events = {}, nodes = [];
+  const dataset = {};
   const region = (id, left, top, width, height) => ({
     id, getBoundingClientRect: () => ({ left, top, width, height, right: left + width, bottom: top + height })
   });
@@ -38,7 +39,7 @@ function cursorPage({ width = 1200, height = 800, heroTop = 100, heroHeight = 50
     region('', 0, heroTop + heroHeight, width, 50), region('', 0, 720, width, 80)];
   const cursors = createLiveCursors({
     document: {
-      hidden: false, documentElement: { classList: { contains: () => false } },
+      hidden: false, documentElement: { dataset, classList: { contains: () => false } },
       querySelectorAll: selector => selector.includes('.site-header') ? regions : [hero],
       createElement() {
         const label = {};
@@ -57,12 +58,25 @@ function cursorPage({ width = 1200, height = 800, heroTop = 100, heroHeight = 50
     },
     now: () => 10000, onChange() {}
   });
-  return { cursors, events, nodes, move(x, y, excluded = false) {
+  return { cursors, events, nodes, dataset, move(x, y, excluded = false) {
     events.pointermove({ pointerType: 'mouse', clientX: x, clientY: y,
       target: { closest: () => excluded ? {} : null } });
     return cursors.cursor;
   } };
 }
+
+test('live cursors stop on the plain profile and resume on the interactive portfolio', () => {
+  const page = cursorPage();
+  const peer = { path: '/', color: page.cursors.color, cursor: page.move(300, 250) };
+  page.cursors.render({ peer }, 'self');
+  page.dataset.homeView = 'profile';
+  page.events['home-view:change']();
+  assert.equal(page.nodes.find(node => node.className === 'visitor-cursor').removed, true);
+  assert.equal(page.move(300, 260).visible, false);
+  page.dataset.homeView = 'portfolio';
+  page.events['home-view:change']();
+  assert.equal(page.move(300, 270).visible, true);
+});
 
 test('tracks continuously across gutters, the header, unnumbered sections, gaps and footer', () => {
   const page = cursorPage();

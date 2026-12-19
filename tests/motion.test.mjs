@@ -39,6 +39,21 @@ test('motion waits for the loader, starts once, and releases its lifecycle liste
   page.document.dispatch('loader:done'); assert.equal(page.root.dataset.motionEngine, undefined);
 });
 
+test('switching to the profile releases motion and revisiting the portfolio restores it once', () => {
+  const page = preview();
+  page.root.dataset.homeView = 'profile';
+  page.document.dispatch('home-view:change');
+  assert.equal(page.reverted(), true);
+  assert.equal(page.root.dataset.motionEngine, undefined);
+  page.document.dispatch('visibilitychange');
+  assert.equal(page.registrations(), 1);
+  page.root.dataset.homeView = 'portfolio';
+  page.document.dispatch('home-view:change');
+  assert.equal(page.root.dataset.motionEngine, 'gsap');
+  assert.equal(page.registrations(), 2);
+  page.controller.destroy();
+});
+
 test('reduced motion keeps sections visible without constructing hero or depth tweens', () => {
   const page = preview({ reduced: true });
   assert.equal(page.root.dataset.motionEngine, 'static');

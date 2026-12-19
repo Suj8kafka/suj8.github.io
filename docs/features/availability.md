@@ -25,6 +25,8 @@ Owner authentication uses session persistence with an in-memory fallback, isolat
 
 ## Presence and cursors
 
+The plain profile and interactive header share one live counter, visitor list and analytics panel. On the profile “N online” includes this page once after it connects, publishes and receives a snapshot. The interactive header counts other visitors. Both report connection or service failures. The profile publishes its section as `profile` and keeps live cursors off.
+
 `assets/js/firebase-presence.js` uses a separate anonymous in-memory identity per page, registers disconnect cleanup and removes only its own record on exit. Live presence is approximate: background tabs may persist while suspended, and stale peers are filtered locally. It is independent of Cloudflare analytics; `visitor-panel.js` must remain usable when Firebase fails.
 
 The enhancement scheduler starts live services after two paints and idle time without waiting for the welcome, portrait or full stylesheet. A failed presence import reports an unavailable state independently of the availability request.

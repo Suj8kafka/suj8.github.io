@@ -36,6 +36,22 @@ function harness({ focused = true, hidden = false, loader = false } = {}) {
 }
 const total = h => h.sent.filter(event => event.type === 'engagement').reduce((sum, event) => sum + event.milliseconds, 0);
 
+test('profile reading counts toward page time without advancing portfolio depth or section totals', () => {
+  const h = harness();
+  h.advance(1000);
+  h.document.documentElement.dataset = { homeView: 'profile' };
+  h.dispatch('document:home-view:change'); h.paint();
+  h.window.scrollY = 1600;
+  h.dispatch('window:scroll'); h.paint();
+  h.advance(5000);
+  h.window.scrollY = 0;
+  h.document.documentElement.dataset.homeView = 'portfolio';
+  h.dispatch('document:home-view:change'); h.paint();
+  h.tick(9000);
+  assert.deepEqual(h.sent, [{ type: 'engagement', milliseconds: 15000, sections: { work: 10000 } }]);
+  h.controller.destroy();
+});
+
 test('batches foreground time and attributes each interval to the section at the reading point', () => {
   const h = harness();
   h.advance(5000);

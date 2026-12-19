@@ -126,6 +126,7 @@ document.querySelectorAll(".skill-card-trigger").forEach((button) => {
   button.addEventListener("click", () => openSkillModal(button));
 });
 skillDialogClose.addEventListener("click", closeSkillModal);
+document.addEventListener("home-view:change", closeSkillModal);
 skillModal.addEventListener("click", (event) => {
   if (event.target.hasAttribute("data-modal-close")) closeSkillModal();
 });

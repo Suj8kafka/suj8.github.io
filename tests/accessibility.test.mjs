@@ -72,8 +72,8 @@ test('every homepage image explicitly declares a meaningful or decorative altern
   assert.match(html, /class="footer-box-stage decorative-only"[^>]*aria-hidden="true"/);
 });
 
-function variables(selector) {
-  const block = css.match(selector)[1];
+function variables(selector, source = css) {
+  const block = source.match(selector)[1];
   return Object.fromEntries([...block.matchAll(/(--[\w-]+):\s*(#[\da-f]{6})/gi)].map(match => [match[1], match[2]]));
 }
 function luminance(hex) {
@@ -83,6 +83,19 @@ function luminance(hex) {
 }
 const ratio = (a, b) => (Math.max(luminance(a), luminance(b)) + .05) / (Math.min(luminance(a), luminance(b)) + .05);
 
+test('the résumé uses soft gray copy and dates with darker headings and a separate high contrast mode', () => {
+  const source = readFileSync(new URL('../assets/css/profile.css', import.meta.url), 'utf8');
+  const light = variables(/:root\s*\{([^}]+)\}/);
+  const profile = variables(/html:not\([^)]*data-contrast="high"[^)]*\) \.profile\s*\{([^}]+)\}/, source);
+  assert.equal(profile['--profile-body'], '#727272');
+  assert.match(source, /--muted: var\(--profile-body\);/);
+  assert.ok(ratio(profile['--profile-body'], light['--paper']) >= 4.5);
+  for (const shade of [profile['--ink'], profile['--profile-heading']]) {
+    assert.ok(ratio(shade, light['--paper']) >= 7, shade);
+  }
+  assert.match(source, /html\[data-contrast="high"\] \.profile\s*\{\s*--profile-body: var\(--ink\);/);
+});
+
 test('small accent text, primary-button hover and play-button colours meet AA contrast in both themes', () => {
   const light = variables(/:root\s*\{([^}]+)\}/);
   const dark = { ...light, ...variables(/\[data-theme="dark"\]\s*\{([^}]+)\}/) };
@@ -90,6 +103,20 @@ test('small accent text, primary-button hover and play-button colours meet AA co
     assert.ok(ratio(theme['--accent-text'], theme['--paper']) >= 4.5);
     assert.ok(ratio('#ffffff', theme['--intro-button-bg']) >= 4.5);
   }
+});
+
+test('profile link colours have readable contrast across themes and respect high contrast mode', () => {
+  const source = readFileSync(new URL('../assets/css/profile.css', import.meta.url), 'utf8');
+  const profile = variables(/^\.profile\s*\{([^}]+)\}/m, source);
+  const darkProfile = variables(/html\[data-theme="dark"\] \.profile\s*\{([^}]+)\}/, source);
+  for (const [theme, link] of [
+    [variables(/:root\s*\{([^}]+)\}/), profile['--profile-link']],
+    [variables(/\[data-theme="original"\]\s*\{([^}]+)\}/), profile['--profile-link']],
+    [variables(/\[data-theme="dark"\]\s*\{([^}]+)\}/), darkProfile['--profile-link']]
+  ]) {
+    assert.ok(ratio(link, theme['--paper']) >= 4.5, link);
+  }
+  assert.match(source, /html\[data-contrast="high"\] \.profile a\s*\{\s*color: var\(--accent-text\);/);
 });
 
 test('every maintained page starts on a white monochrome canvas', () => {

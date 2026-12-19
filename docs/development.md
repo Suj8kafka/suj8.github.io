@@ -37,6 +37,7 @@ The optional audit exercises fresh desktop/phone visits and real reloads, captur
 | Area | Entry points |
 | --- | --- |
 | Public pages | `index.html`, `blog/`, `privacy/index.html`, `404.html` |
+| Plain profile and view switch | `assets/css/profile.css`, `assets/js/home-view.js`, `index.html` |
 | Owner editor | `login/index.html`, `assets/js/admin-bootstrap.js`, `assets/js/admin.js`, `assets/css/admin.css` |
 | Shared styling and interactions | `assets/css/site.css`, `assets/js/main.js`; generated `site.min.css` and `portfolio.bundle.js` |
 | First paint and optional startup | `assets/js/page-styles.js`, `assets/js/enhancements.js`, `loader/files/loader.js` |
@@ -55,7 +56,7 @@ Keep GSAP under `assets/vendor/gsap/`; preserve SDK pins, licenses and source ar
 
 ## Generated and cached assets
 
-After changing `assets/css/site.css`, `display-preferences.css` or `portfolio-assistant.css`, regenerate the synchronized head styles:
+After changing `assets/css/site.css`, `profile.css`, `display-preferences.css` or `portfolio-assistant.css`, regenerate the synchronized head styles:
 
 ```powershell
 node scripts/build-critical-styles.mjs
@@ -89,7 +90,7 @@ All names below are under `tests/` and end in `.test.mjs`.
 
 | Changed area | Start with |
 | --- | --- |
-| Homepage, contact, semantics | `project-actions`, `accessibility`, `typography`, `skill-modal-keyboard`, `intro-video` |
+| Homepage, contact, semantics | `home-view`, `project-actions`, `accessibility`, `typography`, `skill-modal-keyboard`, `intro-video` |
 | Welcome and first paint | `loader`, `critical-styles`, `enhancements`, `performance-assets` |
 | Motion and navigation | `motion`, `parallax`, `scroll-trail`, `scroll-navigation`, `header-location`, `header-letters`, `mobile-navigation`, `portrait-network` |
 | Preferences | `display-preferences`, plus affected motion/media tests |

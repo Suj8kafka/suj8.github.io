@@ -7,7 +7,7 @@ import { securityHeaders } from '../cloudflare/security-headers.mjs';
 const root = new URL('../', import.meta.url);
 const read = path => readFileSync(new URL(path, root), 'utf8');
 const tagId = 'G-0000C91B56';
-const externalTag = '<script type="module" src="/assets/js/deferred-analytics.js?v=20261123-performance"></script>';
+const externalTag = '<script type="module" src="/assets/js/deferred-analytics.js?v=20261216-profile"></script>';
 const inlineTag = `
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}

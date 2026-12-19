@@ -143,6 +143,7 @@ export function createScrollNavigation({ document, window }) {
   listen(window, 'pointerdown', cancel);
   listen(document, 'keydown', event => { if (navigationKeys.has(event.key)) cancel(); });
   listen(document, 'visibilitychange', () => { if (document.hidden) cancel(); });
+  listen(document, 'home-view:change', () => { cancel(); headerLocation.refresh(); onScroll(); });
   listen(window, 'pagehide', cancel);
   listen(window, 'resize', () => { updateEffects(); headerLocation.refresh(); onScroll(); });
   listen(reducedMotion, 'change', onMotionChange);

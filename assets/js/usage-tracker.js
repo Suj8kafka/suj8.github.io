@@ -1,5 +1,5 @@
 import { analyticsEndpoint, pageLabels, sectionLabels } from './analytics-config.js?v=20261123-performance';
-import { createEngagementTracker } from './engagement-tracker.js?v=20261123-performance';
+import { createEngagementTracker } from './engagement-tracker.js?v=20261216-profile';
 
 export function createUsageTracker({ document, window, fetch = window.fetch.bind(window) }) {
   const path = window.location.pathname === '/privacy' ? '/privacy/' : window.location.pathname;
@@ -67,7 +67,7 @@ export function createUsageTracker({ document, window, fetch = window.fetch.bind
     else if (control.matches('a[href]')) {
       const url = new URL(control.href, window.location.href);
       if (url.protocol === 'mailto:') name = 'contact-email';
-      else if (url.pathname.endsWith('.pdf') && url.origin === window.location.origin) name = 'resume-download';
+      else if (url.pathname === '/docs/Sujeet_Khadka_Resume.pdf' && url.origin === window.location.origin) name = 'resume-download';
       else if (control.closest('.featured-work-card, .more-projects-grid')) name = 'project-open';
       else if (control.closest('.article-card')) name = 'article-open';
       else if (control.closest('.social-links')) name = 'social-link';

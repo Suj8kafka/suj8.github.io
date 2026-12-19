@@ -107,6 +107,8 @@ test('the prepared policy also allows the shipped welcome scripts for cached HTM
   const scripts = securityHeaders['Content-Security-Policy'].split('; ').find(rule => rule.startsWith('script-src ')).split(' ');
   assert.ok(scripts.includes(`'sha256-${hash}'`));
   assert.ok(scripts.includes("'sha256-gI7tXPVkwIT+S1ZoTJOHzjZZ17vzmSjZ15I6H6wBSJA='"));
+  assert.ok(scripts.includes("'sha256-g4AwWhrrfsuZ9/KA37JjT1b28V4ouxd9+Pi/I/53IeE='"));
+  assert.ok(scripts.includes("'sha256-X5k3EXYlife5UjjnN5nzOK8VaeWiqAhXmaRDj/vILu0='"));
 });
 
 test('Cloudflare edge-injected analytics can load and report through its specific origins', () => {

@@ -63,7 +63,8 @@ export function createPageDesign({ document, window }) {
 
   function isEmptySpace(event) {
     const target = event.target;
-    return Boolean(target.closest?.('body') && !target.closest(`${controls}, .page-design, [role="dialog"], [popover]`)
+    return Boolean(target.closest?.('body')
+      && !target.closest(`${controls}, .page-design, .presence-panel, .skill-modal, [role="dialog"], [popover]`)
       && !editableAt(event));
   }
 

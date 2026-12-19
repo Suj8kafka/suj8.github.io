@@ -13,6 +13,7 @@ Maintain Sujeet Khadka's public portfolio. The public entry is `index.html`; the
 
 Follow the [change workflow](docs/change-workflow.md) for implementation work. Before editing, identify the requested change, the documented behavior to preserve, affected consumers and baseline checks. A broad request to fix speed or bugs does not by itself authorize removing features, changing visit rules or redesigning interactions.
 
+- Ask the developer for direction and wait for explicit approval before implementing any design or product change outside the request. This includes changes to layout, copy, typography, color, icons, motion or interactions. Surface observations as proposals and keep the current design until the developer approves a specific change.
 - Treat documented feature contracts and existing regression expectations as constraints. Do not rewrite either to make an unrequested behavior change pass. When a user explicitly changes a contract, name that change and update its guide and tests together.
 - Exercise ordinary entry paths in regression tests. Never make a special query flag, saved preference or altered fixture default stand in for a normal visitor. Welcome must retain the full first visit and brief returning Namaste unless the user changes that requirement.
 - Keep changes scoped. Shared CSS, startup events, preferences and generated assets require checks for their existing consumers as well as the new feature. Preserve unrelated dirty/untracked work.
