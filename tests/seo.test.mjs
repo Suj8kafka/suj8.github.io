@@ -202,7 +202,7 @@ test('every sitemap entry is a real canonical indexable page and private or dupl
   assert.match(read('login/index.html'), /name="robots" content="noindex, nofollow"/);
 });
 
-test('the paper is discoverable from Writing and points Scholar and readers to the same public PDF', () => {
+test('Writing and the Carrom case study lead to the paper and its public PDF', () => {
   const paperUrl = `${origin}/research/`;
   const html = read('research/index.html');
   const writing = read('index.html').match(/<section[^>]+id="writing"[\s\S]+?<\/section>/)[0];
@@ -210,6 +210,8 @@ test('the paper is discoverable from Writing and points Scholar and readers to t
   const pdfUrl = new URL(pdfHref, paperUrl);
 
   assert.match(writing, /<a class="article-card" href="\/research\/">/);
+  assert.match(read('blog/carrom-karrom/index.html'), /<a href="\/research\/">independent preprint on Carrom Karrom/);
+  assert.match(html, /<a href="\/blog\/carrom-karrom\/">Carrom Karrom design case study<\/a>/);
   assert.ok(read('sitemap.xml').includes(`<loc>${paperUrl}</loc>`));
   assert.equal(canonical(html), paperUrl);
   assert.doesNotMatch(meta(html, 'robots') || '', /noindex|nofollow/);
