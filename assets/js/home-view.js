@@ -82,6 +82,7 @@ function bindProfilePhotos({ document, window, motion, gsap, loadGsap }) {
     document, window, stage, button, ball, droplets, gsap, loadGsap
   });
   let nextIndex = 1, shown = portrait, pending, paletteImage = portrait, sampleContext;
+  let photoReturnTimer;
   const reduced = () => motionIsReduced(document.documentElement, motion);
 
   function tintBall(photo) {
@@ -99,7 +100,13 @@ function bindProfilePhotos({ document, window, motion, gsap, loadGsap }) {
     ball.style.setProperty('--photo-ball-dark', contrastSwatch(dark, backdrop));
   }
 
+  function cancelPhotoReturn() {
+    window.clearTimeout(photoReturnTimer);
+    photoReturnTimer = undefined;
+  }
+
   function reset() {
+    cancelPhotoReturn();
     animator.reset();
     if (!pending && shown === portrait && nextIndex === 1) return;
     pending = null;
@@ -159,6 +166,8 @@ function bindProfilePhotos({ document, window, motion, gsap, loadGsap }) {
     nextIndex = (nextIndex + 1) % frames.length;
     const image = new window.Image();
     pending = image;
+    window.clearTimeout(photoReturnTimer);
+    photoReturnTimer = window.setTimeout(reset, 3000);
     button.setAttribute('aria-disabled', 'true');
     status.removeAttribute('data-error');
     status.textContent = '';
@@ -170,13 +179,14 @@ function bindProfilePhotos({ document, window, motion, gsap, loadGsap }) {
       burstDone = animator.burst(photo.dataset.photoTransition);
     }
     const photoDone = showPhoto(photo, image);
-    const [didBurst] = await Promise.all([burstDone, photoDone]);
+    const [didBurst, didShowPhoto] = await Promise.all([burstDone, photoDone]);
     if (pending !== image) return;
     if (didBurst && !reduced()) await animator.reform();
     if (pending !== image) return;
     delete button.dataset.photoBurst;
     pending = null;
     button.removeAttribute('aria-disabled');
+    if (photo === portrait && didShowPhoto) cancelPhotoReturn();
   }
 
   function dismissOutside(event) {

@@ -19,8 +19,8 @@ async function loadMotion(document, window) {
 }
 
 export async function loadServices(document, {
-  presence = () => import('./firebase-presence.js?v=20261216-profile-live'),
-  availability = () => import('./availability-client.js')
+  presence = () => import('./firebase-presence.js?v=20261224-cursor-buffer-400ms'),
+  availability = () => import('./availability-client.js?v=20261224-websocket-transport')
 } = {}) {
   const live = Promise.resolve().then(presence).catch(error => {
     const label = document.querySelector('.live-presence-label');

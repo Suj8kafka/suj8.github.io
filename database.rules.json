@@ -51,6 +51,7 @@
           "section": { ".validate": "newData.isString() && newData.val().length <= 80" },
           "visible": { ".validate": "newData.isBoolean()" },
           "updatedAt": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= now + 600000" },
+          "pageY": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000" },
           "$other": { ".validate": false }
         },
         "$other": { ".validate": false }

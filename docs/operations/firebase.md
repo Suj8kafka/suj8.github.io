@@ -4,7 +4,7 @@ Read for authorized provider, rules, owner-access or live connection work. For b
 
 ## Configuration and scope
 
-Project selection is in `.firebaserc`; `firebase.json` selects `database.rules.json`. Browser configuration lives in `assets/js/firebase-config.js`. Preserve SDK 13.0.0 and shared `firebase-database.js` transport initialization. Inspect actual live providers, rules and data before diagnosing; historical permission/authentication errors are not current checks.
+Project selection is in `.firebaserc`; `firebase.json` selects `database.rules.json`. Browser configuration lives in `assets/js/firebase-config.js`. Preserve SDK 13.0.0 and shared `firebase-database.js` transport initialization. The transport forces WebSockets and does not fall back to long polling. Inspect actual live providers, rules and data before diagnosing; historical permission/authentication errors are not current checks.
 
 The owner editor is `/login/` and uses Email/Password authentication in a separate app. Public presence uses anonymous authentication. Editor visibility is convenience; database rules enforce authorization.
 

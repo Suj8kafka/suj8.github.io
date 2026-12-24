@@ -72,6 +72,9 @@ test('CSP blocks embedding and inline executable scripts while allowing site dep
     assert.ok(scripts.includes(`'sha256-${hash}'`), 'Every executable inline bootstrap needs its exact CSP hash');
   }
   assert.match(html, /src="assets\/js\/portfolio\.bundle\.js(?:\?[^"\s]+)?"/);
+  const connections = csp.split('; ').find(value => value.startsWith('connect-src '));
+  assert.ok(connections.includes('https://www.gstatic.com/firebasejs/13.0.0/'));
+  assert.ok(!connections.includes('https://www.gstatic.com '), 'Only the pinned Firebase source-map path is permitted');
   assert.ok(csp.includes('wss://*.asia-southeast1.firebasedatabase.app'));
   assert.ok(csp.includes('https://www.googletagmanager.com'));
   assert.ok(csp.includes('https://*.google-analytics.com'));

@@ -118,6 +118,9 @@ test('database rules allow authenticated reads and only owner presence writes', 
   assert.equal(databaseRules.rules.presence['.read'], 'auth != null');
   assert.match(databaseRules.rules.presence.$uid['.write'], /auth\.uid === \$uid/);
   assert.match(databaseRules.rules.presence.$uid['.validate'], /lastSeen/);
+  const cursorRules = databaseRules.rules.presence.$uid.cursor;
+  assert.match(cursorRules.pageY['.validate'], /newData\.isNumber\(\).*newData\.val\(\) >= 0.*newData\.val\(\) <= 100000/);
+  assert.equal(cursorRules.$other['.validate'], false);
 });
 
 test('starts without pointer support or location response and registers cleanup before publishing', async () => {
@@ -216,12 +219,49 @@ test('two pages exchange normalized live cursor positions without rendering thei
   const presence = first.writes.at(-1)[2];
   assert.equal(presence.cursor.x, .5);
   assert.equal(presence.cursor.y, .25);
+  assert.equal(presence.cursor.pageY, 250);
   second.listeners.get('presence')(snapshot({ first: presence }));
   first.listeners.get('presence')(snapshot({ first: presence }));
   const cursor = second.elements.find(node => node.className === 'visitor-cursor');
   assert.equal(cursor.style.transform, 'translate3d(640px, 250px, 0)');
   assert.equal(second.label.textContent, '1 other here');
   assert.ok(!first.elements.some(node => node.className === 'visitor-cursor'));
+});
+
+test('profile visitors exchange live cursor positions', async () => {
+  const first = browser({ uid: 'first-profile', homeView: 'profile' });
+  const second = browser({ uid: 'second-profile', homeView: 'profile' });
+  await flush();
+  for (const page of [first, second]) page.listeners.get('.info/connected')(snapshot(true));
+  await flush();
+  first.events.pointermove({ pointerType: 'mouse', clientX: 640, clientY: 250,
+    target: { closest: selector => selector === 'main' ? {} : null } });
+  first.timers.at(-1)();
+  await flush();
+  const presence = first.writes.at(-1)[2];
+  assert.equal(presence.section, 'profile');
+  assert.equal(presence.cursor.visible, true);
+  second.listeners.get('presence')(snapshot({ 'first-profile': presence }));
+  const cursor = second.elements.find(node => node.className === 'visitor-cursor');
+  assert.ok(cursor, 'A plain-profile visitor renders the other profile cursor');
+  assert.equal(cursor.style.transform, 'translate3d(640px, 250px, 0)');
+});
+
+test('profile and portfolio visitors exchange live cursors across views', async () => {
+  const first = browser({ uid: 'profile-window', homeView: 'profile' });
+  const second = browser({ uid: 'portfolio-window', homeView: 'portfolio' });
+  await flush();
+  for (const page of [first, second]) page.listeners.get('.info/connected')(snapshot(true));
+  await flush();
+  first.events.pointermove({ pointerType: 'mouse', clientX: 640, clientY: 250,
+    target: { closest: selector => selector === 'main' ? {} : null } });
+  first.timers.at(-1)();
+  await flush();
+  const presence = first.writes.at(-1)[2];
+  second.listeners.get('presence')(snapshot({ 'profile-window': presence }));
+  const cursor = second.elements.find(node => node.className === 'visitor-cursor');
+  assert.ok(cursor, 'A portfolio visitor renders a cursor from the plain profile');
+  assert.equal(cursor.style.transform, 'translate3d(640px, 250px, 0)');
 });
 
 test('cursor updates are throttled and touch input is not shared', async () => {

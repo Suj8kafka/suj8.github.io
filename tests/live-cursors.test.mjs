@@ -1,12 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { CURSOR_COLORS, cursorColor, isRecentCursor, createLiveCursors } from '../assets/js/live-cursors.js';
+
+const siteCss = readFileSync(new URL('../assets/css/site.css', import.meta.url), 'utf8');
+
+test('remote cursor transforms are controlled by buffered animation frames', () => {
+  const rule = siteCss.match(/\.visitor-cursor\s*\{([^}]*)\}/)?.[1] || '';
+  assert.match(rule, /transition:\s*opacity \.35s ease/);
+  assert.doesNotMatch(rule, /transition:[^;]*transform/);
+});
 
 test('rejects stale, malformed, out-of-bounds and hidden cursor data', () => {
   const cursor = { visible: true, section: 'work', x: .5, y: .25, updatedAt: 10000 };
   assert.equal(isRecentCursor(cursor, 11000), true);
+  assert.equal(isRecentCursor({ ...cursor, pageY: 100000 }, 11000), true);
   for (const change of [
     { visible: false }, { x: -1 }, { x: Infinity }, { y: 1.1 },
+    { pageY: -1 }, { pageY: 100001 }, { pageY: Infinity },
     { x: '.5' }, { section: null }, { updatedAt: 0 }, { updatedAt: 20000 }
   ]) assert.equal(isRecentCursor({ ...cursor, ...change }, 11000), false);
 });
@@ -31,51 +42,150 @@ test('every muted cursor color keeps white labels readable', () => {
 function cursorPage({ width = 1200, height = 800, heroTop = 100, heroHeight = 500 } = {}) {
   const events = {}, nodes = [];
   const dataset = {};
+  const frames = new Map();
+  let clock = 10000;
+  let frameId = 0;
   const region = (id, left, top, width, height) => ({
     id, getBoundingClientRect: () => ({ left, top, width, height, right: left + width, bottom: top + height })
   });
   const hero = region('hero', 200, heroTop, width - 400, heroHeight);
+  const profileSection = region('', 0, 400, width, 200);
+  const profileSectionRect = profileSection.getBoundingClientRect;
+  profileSection.getBoundingClientRect = () => dataset.homeView === 'portfolio'
+    ? { left: 0, top: 0, width: 0, height: 0 } : profileSectionRect();
   const regions = [region('', 0, 0, width, 90), hero,
-    region('', 0, heroTop + heroHeight, width, 50), region('', 0, 720, width, 80)];
-  const cursors = createLiveCursors({
-    document: {
-      hidden: false, documentElement: { dataset, classList: { contains: () => false } },
-      querySelectorAll: selector => selector.includes('.site-header') ? regions : [hero],
-      createElement() {
-        const label = {};
-        const node = { dataset: {}, style: { setProperty() {} },
-          append() {}, setAttribute() {}, querySelector: () => label,
-          remove() { this.removed = true; } };
-        nodes.push(node);
-        return node;
-      },
-      body: { append() {} }, addEventListener: (name, listener) => { events[name] = listener; }
+    region('', 0, heroTop + heroHeight, width, 50), region('', 0, 720, width, 80), profileSection];
+  const document = {
+    hidden: false, documentElement: { dataset, scrollHeight: 2400, classList: { contains: () => false } },
+    querySelectorAll: selector => selector.includes('.site-header') ? regions : [hero],
+    createElement() {
+      const label = {};
+      const node = { dataset: {}, style: { setProperty() {} },
+        append() {}, setAttribute() {}, querySelector: () => label,
+        remove() { this.removed = true; } };
+      nodes.push(node);
+      return node;
     },
-    window: {
-      innerWidth: width, innerHeight: height, location: { pathname: '/' },
-      addEventListener: (name, listener) => { events[name] = listener; },
-      setTimeout() {}, clearTimeout() {}
+    body: { append() {} }, addEventListener: (name, listener) => { events[name] = listener; }, removeEventListener() {}
+  };
+  const window = {
+    innerWidth: width, innerHeight: height, scrollY: 0, location: { pathname: '/' },
+    addEventListener: (name, listener) => { events[name] = listener; }, removeEventListener() {},
+    setTimeout() {}, clearTimeout() {},
+    requestAnimationFrame(callback) { const id = ++frameId; frames.set(id, callback); return id; },
+    cancelAnimationFrame(id) { frames.delete(id); }
+  };
+  const cursors = createLiveCursors({ document, window, now: () => clock, onChange() {} });
+  return { cursors, events, nodes, dataset, document, window,
+    setTime(value) { clock = value; },
+    stepFrame(value) {
+      clock = value;
+      const callbacks = [...frames.values()];
+      frames.clear();
+      callbacks.forEach(callback => callback(value));
     },
-    now: () => 10000, onChange() {}
-  });
-  return { cursors, events, nodes, dataset, move(x, y, excluded = false) {
+    get pendingFrames() { return frames.size; },
+    move(x, y, excluded = false) {
     events.pointermove({ pointerType: 'mouse', clientX: x, clientY: y,
       target: { closest: () => excluded ? {} : null } });
     return cursors.cursor;
   } };
 }
 
-test('live cursors stop on the plain profile and resume on the interactive portfolio', () => {
+function cursorX(node) {
+  return Number(node.style.transform.match(/translate3d\(([-\d.]+)px,/)?.[1]);
+}
+
+test('live cursors work on the plain profile and the interactive portfolio', () => {
   const page = cursorPage();
   const peer = { path: '/', color: page.cursors.color, cursor: page.move(300, 250) };
   page.cursors.render({ peer }, 'self');
   page.dataset.homeView = 'profile';
   page.events['home-view:change']();
   assert.equal(page.nodes.find(node => node.className === 'visitor-cursor').removed, true);
-  assert.equal(page.move(300, 260).visible, false);
+  assert.equal(page.cursors.cursor.visible, true, 'A view switch recaptures the last local pointer position');
+  const profileCursor = page.move(300, 260);
+  assert.equal(profileCursor.visible, true);
+  page.cursors.render({ peer: { ...peer, cursor: profileCursor } }, 'self');
+  assert.equal(page.nodes.filter(node => node.className === 'visitor-cursor').at(-1).removed, undefined);
   page.dataset.homeView = 'portfolio';
   page.events['home-view:change']();
   assert.equal(page.move(300, 270).visible, true);
+});
+
+test('a cursor stays within the receiving canvas and disappears below its page height', () => {
+  const page = cursorPage();
+  page.dataset.homeView = 'portfolio';
+  const peer = { path: '/', color: page.cursors.color,
+    cursor: { visible: true, section: '@region-4', x: .5, y: .25, pageY: 1300, updatedAt: 10000 } };
+  page.window.scrollY = 1000;
+  page.cursors.render({ peer }, 'self');
+  assert.equal(page.nodes.find(node => node.className === 'visitor-cursor').style.transform,
+    'translate3d(600px, 300px, 0)', 'A hidden matching section uses its document position within this taller canvas');
+  page.dataset.homeView = 'profile';
+  page.document.documentElement.scrollHeight = 1200;
+  page.cursors.render({ peer }, 'self');
+  assert.equal(page.nodes.filter(node => node.className === 'visitor-cursor').every(node => node.removed), true,
+    'The same position is hidden when it falls below the shorter plain-page canvas');
+});
+
+test('buffers real-time samples and interpolates cursor movement between updates', () => {
+  const page = cursorPage();
+  const first = { visible: true, section: '@hero', x: .1, y: .4, pageY: 300, updatedAt: 10000 };
+  const peer = { path: '/', color: page.cursors.color, cursor: first };
+  page.cursors.render({ peer }, 'self');
+  const node = page.nodes.find(item => item.className === 'visitor-cursor');
+  assert.equal(node.style.transform, 'translate3d(120px, 300px, 0)');
+
+  page.setTime(10100);
+  page.cursors.render({ peer: { ...peer, cursor: { ...first, x: .9, updatedAt: 10100 } } }, 'self');
+  assert.equal(page.pendingFrames, 1);
+  page.stepFrame(10400);
+  assert.equal(node.style.transform, 'translate3d(120px, 300px, 0)', 'The buffer holds the earlier sample until playback reaches it');
+  page.stepFrame(10450);
+  const firstStep = cursorX(node);
+  assert.ok(firstStep > 120 && firstStep < 600, 'The cursor eases toward the buffered sample instead of copying it');
+  page.stepFrame(10500);
+  const secondStep = cursorX(node);
+  assert.ok(secondStep > firstStep && secondStep < 1080, 'The smoothed cursor remains behind the real-time target');
+  for (let frameTime = 10516; page.pendingFrames && frameTime < 11200; frameTime += 16) page.stepFrame(frameTime);
+  assert.equal(page.pendingFrames, 0);
+  assert.ok(Math.abs(cursorX(node) - 1080) < .5, 'The follower settles to the last buffered point');
+  page.cursors.destroy();
+});
+
+test('uses neighboring samples to smooth the path through pointer turns', () => {
+  const page = cursorPage();
+  const peer = { path: '/', color: page.cursors.color };
+  const send = (x, updatedAt) => {
+    page.setTime(updatedAt);
+    page.cursors.render({ peer: { ...peer, cursor: {
+      visible: true, section: '@hero', x, y: .4, pageY: 300, updatedAt
+    } } }, 'self');
+  };
+  send(.1, 10000);
+  const node = page.nodes.find(item => item.className === 'visitor-cursor');
+  send(.5, 10100);
+  send(.75, 10200);
+  send(.4, 10300);
+  page.stepFrame(10550);
+  assert.ok(cursorX(node) > 650 && cursorX(node) < 806,
+    'The filtered path follows the cubic curve through neighboring samples');
+  page.cursors.destroy();
+});
+
+test('buffers by local receive time when sender timestamps are offset', () => {
+  const page = cursorPage();
+  const first = { visible: true, section: '@hero', x: .1, y: .4, pageY: 300, updatedAt: 10000 };
+  const peer = { path: '/', color: page.cursors.color };
+  page.cursors.render({ peer: { ...peer, cursor: first } }, 'self');
+  const node = page.nodes.find(item => item.className === 'visitor-cursor');
+  page.setTime(10300);
+  page.cursors.render({ peer: { ...peer, cursor: { ...first, x: .9, updatedAt: 10050 } } }, 'self');
+  page.stepFrame(10450);
+  assert.ok(cursorX(node) > 120 && cursorX(node) < 350,
+    'Sender clock offset does not skip the playback delay and reveal the latest point directly');
+  page.cursors.destroy();
 });
 
 test('tracks continuously across gutters, the header, unnumbered sections, gaps and footer', () => {

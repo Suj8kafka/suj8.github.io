@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
 import { initializeAuth, inMemoryPersistence, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
-import { createLiveCursors, cursorColor } from "./live-cursors.js?v=20261216-profile";
+import { createLiveCursors, cursorColor } from "./live-cursors.js?v=20261224-cursor-buffer-400ms";
 import { firebaseConfig } from "./firebase-config.js";
 import {
   getDatabase,
@@ -11,7 +11,7 @@ import {
   serverTimestamp,
   set,
   runTransaction
-} from "./firebase-database.js";
+} from "./firebase-database.js?v=20261224-websocket-transport";
 
 const presenceLabel = document.querySelector(".live-presence-label");
 const onlineLabel = document.querySelector(".profile-online");

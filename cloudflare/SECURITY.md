@@ -20,6 +20,8 @@ The policy retains the exact head-bootstrap hash from the preceding welcome rele
 
 Cloudflare can inject its Web Analytics beacon at the edge, outside the repository HTML. Permit `https://static.cloudflareinsights.com` in `script-src` and `https://cloudflareinsights.com` in `connect-src`; proxied reports to same-origin `/cdn-cgi/rum` use `'self'`. These are the [documented collection origins](https://developers.cloudflare.com/web-analytics/data-metrics/data-origin-and-collection/). Verify the served page with the beacon script enabled. A run that blocks tracking scripts does not verify the production CSP for them.
 
+The Firebase SDK's optional source maps use `https://www.gstatic.com/firebasejs/13.0.0/`. Permit that versioned path in `connect-src` so browser developer tools can load maps without allowing general connections to `www.gstatic.com`.
+
 Prepared indexing rules preserve history without treating raw source copies as active websites:
 
 - `/Blogpage/`, `/archive/`, `/assets/documents/blog/source-pages/`: `X-Robots-Tag: noindex, nofollow`; HTML downloads as a plain-text attachment with original bytes preserved.

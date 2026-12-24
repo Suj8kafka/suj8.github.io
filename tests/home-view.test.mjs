@@ -204,6 +204,7 @@ function preview(hash = '', state = null, fallbackChecked = false) {
   const links = ['portfolio', 'profile'].map(viewSwitch => Object.assign(new EventTarget(), { dataset: { viewSwitch } }));
   const window = Object.assign(new EventTarget(), {
     location: { hash, href: hash }, navigator: { connection: new EventTarget() }, CustomEvent,
+    setTimeout, clearTimeout,
     Image: class {
       constructor() { Object.assign(this, attributes, { dataset: {} }); }
       remove() { stack.images = stack.images.filter(image => image !== this); }
@@ -339,6 +340,49 @@ test('outside activation, Escape, Tab or a view change restores the original pho
     assert.equal(p.colors.get('--photo-ball-light'), '#aaaaaa');
   }
   assert.equal(p.bursts.length, 0);
+  p.controller.destroy();
+});
+
+test('the exhibition portrait returns three seconds after the most recent photo advance', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const p = preview();
+  const { trigger, stack } = p;
+  p.dataset.motion = 'reduced';
+
+  trigger.dispatchEvent(new Event('click'));
+  p.images[0].resolve();
+  await setImmediate();
+  assert.equal(stack.images[0].src, 'Gallery.jpg');
+  t.mock.timers.tick(1800);
+
+  trigger.dispatchEvent(new Event('click'));
+  p.images[1].resolve();
+  await setImmediate();
+  t.mock.timers.tick(2999);
+  assert.equal(stack.images[0].src, 'Mirror.jpg');
+  t.mock.timers.tick(1);
+  assert.deepEqual(stack.images, []);
+  assert.equal(p.portrait['aria-hidden'], undefined);
+  assert.equal(p.colors.get('--photo-ball-light'), '#aaaaaa');
+
+  trigger.dispatchEvent(new Event('click'));
+  assert.equal(p.images[2].src, 'Gallery.jpg');
+  p.controller.destroy();
+});
+
+test('the photo timer releases the control and discards a late image', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const p = preview();
+  p.trigger.dispatchEvent(new Event('click'));
+  assert.equal(p.trigger['aria-disabled'], 'true');
+
+  t.mock.timers.tick(3000);
+  assert.equal(p.trigger['aria-disabled'], undefined);
+  assert.equal(p.trigger.dataset.photoBurst, undefined);
+  p.images[0].resolve();
+  await setImmediate();
+  assert.deepEqual(p.stack.images, []);
+  assert.equal(p.portrait['aria-hidden'], undefined);
   p.controller.destroy();
 });
 
