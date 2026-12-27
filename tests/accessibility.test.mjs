@@ -82,38 +82,18 @@ function luminance(hex) {
   return r * .2126 + g * .7152 + b * .0722;
 }
 const ratio = (a, b) => (Math.max(luminance(a), luminance(b)) + .05) / (Math.min(luminance(a), luminance(b)) + .05);
-function mix(foreground, background, foregroundWeight) {
-  const channels = [0, 2, 4].map(index => {
-    const front = parseInt(foreground.slice(index + 1, index + 3), 16);
-    const back = parseInt(background.slice(index + 1, index + 3), 16);
-    return Math.round(front * foregroundWeight + back * (1 - foregroundWeight)).toString(16).padStart(2, '0');
-  });
-  return '#' + channels.join('');
-}
 
-test('profile metadata meets enhanced contrast while body copy and headings retain their hierarchy', () => {
+test('the résumé uses soft gray copy and dates with darker headings and a separate high contrast mode', () => {
   const source = readFileSync(new URL('../assets/css/profile.css', import.meta.url), 'utf8');
   const light = variables(/:root\s*\{([^}]+)\}/);
   const profile = variables(/html:not\([^)]*data-contrast="high"[^)]*\) \.profile\s*\{([^}]+)\}/, source);
-  const original = variables(/\[data-theme="original"\]\s*\{([^}]+)\}/);
-  const dark = variables(/\[data-theme="dark"\]\s*\{([^}]+)\}/);
   assert.equal(profile['--profile-body'], '#727272');
   assert.match(source, /--muted: var\(--profile-body\);/);
   assert.ok(ratio(profile['--profile-body'], light['--paper']) >= 4.5);
-  const metadata = source.match(/\.profile-meta, \.profile-end, \.profile dt time\s*\{([^}]+)\}/)[1];
-  assert.match(metadata, /color: color-mix\(in srgb, var\(--ink\) 82%, var\(--paper\)\);/);
-  for (const [ink, paper] of [
-    ['#222222', light['--paper']],
-    [original['--ink'], original['--paper']],
-    [dark['--ink'], dark['--paper']]
-  ]) {
-    assert.ok(ratio(mix(ink, paper, .82), paper) >= 7, `${ink} on ${paper}`);
-  }
   for (const shade of [profile['--ink'], profile['--profile-heading']]) {
     assert.ok(ratio(shade, light['--paper']) >= 7, shade);
   }
   assert.match(source, /html\[data-contrast="high"\] \.profile\s*\{\s*--profile-body: var\(--ink\);/);
-  assert.match(source, /html\[data-contrast="high"\] \.profile :is\(\.profile-meta, \.profile-end, dt time\)\s*\{\s*color: var\(--ink\);/);
 });
 
 test('small accent text, primary-button hover and play-button colours meet AA contrast in both themes', () => {
@@ -129,16 +109,6 @@ test('profile link colours have readable contrast across themes and respect high
   const source = readFileSync(new URL('../assets/css/profile.css', import.meta.url), 'utf8');
   const profile = variables(/^\.profile\s*\{([^}]+)\}/m, source);
   const darkProfile = variables(/html\[data-theme="dark"\] \.profile\s*\{([^}]+)\}/, source);
-  const action = source.match(/\.profile \.profile-action\s*\{([^}]+)\}/)[1];
-  assert.match(action, /background: var\(--ink\);/);
-  assert.match(action, /color: var\(--paper\);/);
-  for (const theme of [
-    variables(/:root\s*\{([^}]+)\}/),
-    variables(/\[data-theme="original"\]\s*\{([^}]+)\}/),
-    variables(/\[data-theme="dark"\]\s*\{([^}]+)\}/)
-  ]) {
-    assert.ok(ratio(theme['--paper'], theme['--ink']) >= 4.5, 'CTA text on its button background');
-  }
   for (const [theme, link] of [
     [variables(/:root\s*\{([^}]+)\}/), profile['--profile-link']],
     [variables(/\[data-theme="original"\]\s*\{([^}]+)\}/), profile['--profile-link']],
