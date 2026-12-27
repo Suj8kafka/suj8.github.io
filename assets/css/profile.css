@@ -42,7 +42,8 @@ html[data-contrast="high"] .profile { --profile-body: var(--ink); }
 }
 .profile-heading, .profile-end { justify-content: space-between; gap: 1rem; }
 .profile h1 { margin: 0; font: 700 clamp(2rem, 4vw, 2.25rem)/1.12 var(--display); letter-spacing: -.035em; }
-.profile h2 { margin: 0 0 1.25rem; color: var(--profile-heading, var(--ink)); font: 700 1.3125rem/1.1 var(--display); letter-spacing: -.02em; }
+.profile h2 { position: relative; margin: 0 0 1.25rem; padding-bottom: .625rem; color: var(--profile-heading, var(--ink)); font: 700 1.3125rem/1.1 var(--display); letter-spacing: -.02em; }
+.profile h2::after { position: absolute; inset: auto auto 0 0; width: 2.25rem; height: 2px; background: var(--profile-link); content: ""; }
 .profile h3 { margin: 0; font: 600 1rem/1.4 var(--body); }
 .profile p { margin: 0 0 1.25rem; text-wrap: pretty; }
 .profile p:last-of-type { margin-bottom: 0; }
@@ -57,6 +58,7 @@ html[data-contrast="high"] .profile { --profile-body: var(--ink); }
   font-weight: 400;
   text-decoration: none;
   border-radius: .2rem;
+  transition: color .18s ease, background-color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease;
 }
 html[data-contrast="high"] .profile a { color: var(--accent-text); }
 .profile a:is(:hover, :focus-visible), .profile-return:is(:hover, :focus-visible) {
@@ -228,11 +230,67 @@ html[data-contrast="high"] .profile a { color: var(--accent-text); }
 .profile p.profile-meta { margin: .25rem 0 0; }
 .profile-index { gap: .5rem 1rem; }
 .profile-index strong { color: var(--profile-heading, var(--ink)); }
+.profile-index a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: .375rem .625rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--paper) 96%, var(--ink));
+}
+.profile-index a:is(:hover, :focus-visible) {
+  border-color: var(--profile-link);
+  background: color-mix(in srgb, var(--profile-link) 8%, var(--paper));
+  transform: translateY(-1px);
+}
 .profile-content .profile-links { margin-top: .5rem; }
 .profile-links { gap: 0 1rem; }
 .profile-links a, .profile-email, .profile-end a { display: inline-flex; align-items: center; gap: .45em; max-width: 100%; min-height: 44px; }
 .profile-links a { font-size: .9375rem; }
 .profile-identity .profile-links { flex-direction: column; align-items: start; }
+.profile-identity .profile-links a:first-child {
+  min-height: 40px;
+  padding: .375rem .625rem;
+  border: 1px solid var(--line);
+  border-radius: .35rem;
+  background: color-mix(in srgb, var(--paper) 96%, var(--ink));
+  font-weight: 600;
+}
+.profile-identity .profile-links a:first-child:is(:hover, :focus-visible) {
+  border-color: var(--profile-link);
+  background: color-mix(in srgb, var(--profile-link) 8%, var(--paper));
+}
+.profile .profile-email {
+  margin-top: .75rem;
+  padding: .5rem .25rem;
+  border: 1px solid var(--ink);
+  border-radius: .35rem;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.profile .profile-email:is(:hover, :focus-visible) {
+  border-color: var(--profile-link);
+  background: var(--profile-link);
+  color: var(--paper);
+  transform: translateY(-1px);
+}
+html[data-contrast="high"] .profile .profile-email { color: ButtonFace; }
+.profile-content section .profile-links a {
+  min-height: 40px;
+  padding: .375rem .7rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--paper) 96%, var(--ink));
+  font-weight: 500;
+}
+.profile-content section .profile-links a:is(:hover, :focus-visible) {
+  border-color: var(--profile-link);
+  background: color-mix(in srgb, var(--profile-link) 8%, var(--paper));
+  transform: translateY(-1px);
+}
 .profile-identity .icon { color: var(--profile-body); }
 .profile dl {
   display: grid;
@@ -242,6 +300,25 @@ html[data-contrast="high"] .profile a { color: var(--accent-text); }
 }
 .profile dd { margin: 0; text-wrap: pretty; }
 .profile-end { padding-top: .5rem; }
+@supports (animation-timeline: view()) and (animation-range: entry 0% entry 30%) {
+  .profile-content > :is(.profile-intro, .profile-index, section), .profile-end {
+    animation: profile-section-reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 30%;
+  }
+  @keyframes profile-section-reveal {
+    from { opacity: .84; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+  }
+  html[data-layout="reader"] .profile-content > :is(.profile-intro, .profile-index, section),
+  html[data-layout="reader"] .profile-end,
+  html[data-motion="reduced"] .profile-content > :is(.profile-intro, .profile-index, section),
+  html[data-motion="reduced"] .profile-end { animation: none; }
+  @media (prefers-reduced-motion: reduce) {
+    html:not([data-motion="full"]) .profile-content > :is(.profile-intro, .profile-index, section),
+    html:not([data-motion="full"]) .profile-end { animation: none; }
+  }
+}
 html[data-layout="reader"] .profile { padding-inline: 0; }
 /* Keep size containment off both columns during the portrait view transition. */
 @media (min-width: 760px) {
@@ -289,6 +366,12 @@ html:is([data-layout="reader"], [data-text-scale="115"], [data-text-scale="130"]
 }
 @media (forced-colors: active) {
   .profile-switch, .profile-tools .display-trigger { color: ButtonText; border-color: ButtonText; }
+  .profile .profile-email { color: ButtonFace; background: ButtonText; border-color: ButtonText; }
+  .profile-index a, .profile-identity .profile-links a:first-child, .profile-content section .profile-links a {
+    color: LinkText;
+    border-color: LinkText;
+    background: Canvas;
+  }
   .profile .profile-photo-trigger:focus-visible { outline-color: Highlight; }
   .profile-photo-ball { background: ButtonFace; outline: 2px solid ButtonText; }
   .profile-photo-trigger .profile-photo-droplets > span { background: ButtonText; }
