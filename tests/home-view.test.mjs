@@ -37,6 +37,21 @@ test('the static profile links to the actual paper, résumé, project notes and 
   }
 });
 
+test('homepage social profiles use the intended priority order and include ResearchGate', () => {
+  const socialLinks = html.match(/<div class="social-links" role="group" aria-label="Social profiles">([\s\S]*?)<\/div>/)[1];
+  assert.deepEqual(
+    [...socialLinks.matchAll(/<a class="social-([^\"]+)"/g)].map(([, name]) => name),
+    ['linkedin', 'researchgate', 'figma', 'behance', 'dribbble', 'github', 'medium', 'youtube', 'facebook']
+  );
+  const researchGate = socialLinks.match(/<a class="social-researchgate"[\s\S]*?<\/a>/)?.[0];
+  assert.ok(researchGate, 'ResearchGate appears alongside the homepage social profiles');
+  assert.match(researchGate, /href="https:\/\/www\.researchgate\.net\/profile\/Sujeet-Khadka"/);
+  assert.match(researchGate, /target="_blank" rel="noreferrer"/);
+  assert.match(researchGate, /aria-label="Sujeet on ResearchGate"/);
+  assert.match(researchGate, /<use href="#icon-link"><\/use>/);
+  assert.match(researchGate, /<span>ResearchGate<\/span>/);
+});
+
 test('profile keeps the portrait and contact links together beside the reading column', () => {
   const columns = html.match(/<div class="profile-columns">([\s\S]*?)<div class="profile-end">/)[1];
   const [identity, content] = columns.split('<div class="profile-content">');

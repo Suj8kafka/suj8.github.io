@@ -553,6 +553,7 @@ h2 { margin-bottom: 1.125rem; font: 700 clamp(2.25rem, 4vw, 3.5rem)/1.05 var(--d
 .social-behance { --brand-color: #1769ff; }
 .social-dribbble { --brand-color: #ea4c89; }
 .social-youtube { --brand-color: #ff0000; }
+.social-researchgate { --brand-color: #00ccbb; }
 [data-theme="dark"] .social-github, [data-theme="dark"] .social-medium { --brand-text: #f2f2f2; }
 .site-footer { max-width: 1280px; margin: auto; padding: 1.5625rem 2.625rem 2.1875rem; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; color: var(--muted); font: .6875rem var(--body); }.footer-links { display: flex; gap: 1.625rem; }
 .intro-video{position:relative;width:100%;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:#f1efe9}
