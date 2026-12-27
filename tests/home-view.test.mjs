@@ -10,7 +10,8 @@ const css = readFileSync(new URL('../assets/css/profile.css', import.meta.url), 
 
 test('the static profile links to the actual paper, résumé, project notes and portfolio', () => {
   const profile = html.match(/<article class="profile"[\s\S]*?<\/article>/)[0];
-  assert.match(profile, /<h1 id="profile-title">Sujeet Khadka<\/h1>/);
+  assert.match(profile, /<h1 id="profile-title">I design mobile apps and games, from the first sketches through usability testing\.<\/h1>/);
+  assert.match(profile, /<p class="profile-name">Sujeet Khadka<\/p>/);
   assert.match(profile, /<button class="profile-switch" type="button" data-view-switch="portfolio" aria-label="Interactive portfolio">\s*<svg/);
   assert.match(html, /<button class="profile-return" type="button" data-view-switch="profile">/);
   assert.match(html, /<input class="view-fallback" type="checkbox" id="portfolio-toggle"/);
@@ -22,6 +23,14 @@ test('the static profile links to the actual paper, résumé, project notes and 
   }
   assert.match(css, /\.profile a\s*\{[^}]*color: var\(--profile-link\);[^}]*font-weight: 400;[^}]*text-decoration: none;/);
   assert.match(profile, /Independent preprint/);
+  const actions = profile.match(/<div class="profile-actions" role="group" aria-label="Contact and résumé">([\s\S]*?)<\/div>/);
+  assert.ok(actions);
+  assert.deepEqual([...actions[1].matchAll(/<a class="(profile-action [^"]+)"/g)].map(([, classes]) => classes), [
+    'profile-action profile-email', 'profile-action profile-resume'
+  ]);
+  assert.ok(profile.indexOf(actions[0]) < profile.indexOf('<div class="profile-links">'));
+  assert.match(css, /\.profile \.profile-action\s*\{[^}]*min-height: 44px;[^}]*background: var\(--ink\);[^}]*color: var\(--paper\);/);
+  assert.match(css, /\.profile-email\s*\{[^}]*white-space: nowrap;/);
   assert.match(profile, /href="mailto:email@sujeetkhadka\.com\.np"[^>]*>.*<span>email@sujeetkhadka\.com\.np<\/span><\/a>/);
   const scholar = profile.match(/href="(https:\/\/scholar\.google\.com\/scholar\?[^"]+)"[^>]*>.*<use href="#icon-google-scholar"><\/use><\/svg>Google Scholar search<\/a>/);
   assert.ok(scholar, 'The Scholar search has a named link and brand icon');
@@ -48,6 +57,15 @@ test('profile keeps the portrait and contact links together beside the reading c
   assert.match(css, /\.profile-columns\s*\{[^}]*display: grid;[^}]*grid-template-columns: minmax\(0, 1fr\);/);
   assert.match(css, /html:not\(\[data-layout="reader"\]\) \.profile-columns\s*\{[^}]*grid-template-columns: [^;]+ minmax\(0, 1fr\)/);
   assert.match(css, /@media \(min-width: 760px\) and \(min-height: 40rem\)\s*\{\s*html:not\([^)]*\[data-layout="reader"\][^)]*\) \.profile-identity\s*\{[^}]*position: sticky;/);
+});
+
+test('profile scroll progress and reveals are disabled for reduced motion and Reader mode', () => {
+  assert.match(css, /@supports \(animation-timeline: view\(\)\)/);
+  assert.match(css, /animation: profile-section-reveal 1s linear both;/);
+  assert.match(css, /@supports \(animation-timeline: scroll\(\)\)/);
+  assert.match(css, /animation: profile-reading-progress 1s linear both;/);
+  assert.match(css, /html\[data-layout="reader"\] \.profile::before/);
+  assert.match(css, /html\[data-motion="reduced"\] \.profile::before/);
 });
 
 test('each profile photo has a vibrant flat borderless ball palette and a GSAP transition', () => {
