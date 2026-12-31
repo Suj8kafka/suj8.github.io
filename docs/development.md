@@ -6,7 +6,7 @@ Use the [change workflow](change-workflow.md) before implementation. Preserve th
 
 ## Run and verify
 
-Use PowerShell from the repository root. Checked-in files are served directly; no dependency installation or application build is required for preview. There is no configured linter.
+Use PowerShell from the repository root. Checked-in files are served directly for local preview; no dependency installation or application build is required for preview. GitHub Pages publishing uses Actions to regenerate the complete version history and build a static artifact. There is no configured linter.
 
 ```powershell
 .\.venv\Scripts\python.exe -m http.server 8000 --bind 127.0.0.1
@@ -24,6 +24,8 @@ Tests use Node's built-in runner, assertions, DOM stubs and VM harnesses. Run th
 
 `verify-project.mjs` runs all Node tests, generated welcome/CSP, critical styles, media versions, footer artwork and bundle checks, then whitespace verification. It runs from any working directory, uses check mode only, reports every failed step and exits nonzero on failure. It requires the existing esbuild 0.28.2 tool directory described below; use `--esbuild-module <path>` to select another copy. It never installs tooling, regenerates files or publishes. The GitHub Actions `Verify project` workflow runs the same command on pushes and pull requests. Its first hosted run and any required branch-status rule remain separate from local validation.
 
+The version history can be refreshed locally with `node scripts/build-version-history.mjs`. The `Publish GitHub Pages` workflow fetches full commit history, regenerates the commit disclosures, builds the static site and deploys its artifact after a successful `master` push verification or a manual run on `master`. The repository's Pages source must be set to **GitHub Actions** for that workflow to publish; changing this setting requires owner authorization.
+
 For production console/CSP changes, use an installed Chromium browser with tracking scripts enabled, not a run that disables the injected scripts under test:
 
 ```powershell
@@ -36,7 +38,7 @@ The optional audit exercises fresh desktop/phone visits and real reloads, captur
 
 | Area | Entry points |
 | --- | --- |
-| Public pages | `index.html`, `blog/`, `privacy/index.html`, `404.html` |
+| Public pages | `index.html`, `versions/`, `blog/`, `privacy/index.html`, `404.html` |
 | Plain profile and view switch | `assets/css/profile.css`, `assets/js/home-view.js`, `index.html` |
 | Owner editor | `login/index.html`, `assets/js/admin-bootstrap.js`, `assets/js/admin.js`, `assets/css/admin.css` |
 | Shared styling and interactions | `assets/css/site.css`, `assets/js/main.js`; generated `site.min.css` and `portfolio.bundle.js` |

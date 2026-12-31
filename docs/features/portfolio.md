@@ -24,7 +24,7 @@ The desktop footer's oversized Khadka row aligns to the right edge. The footer i
 
 ## Editorial edition
 
-The homepage footer link `ver:0.1` opens the editorial portfolio at `/v0.1/` in the same tab. A link in the edition header and footer leads back to the original portfolio. The edition uses the existing project artwork, case studies, writing, résumé and contact destinations. Edit `v0.1/index.html` for its copy and `assets/css/portfolio-edition.css` for its presentation. It is a static page with native links and disclosures and follows the device's light or dark theme. The alternate edition carries a `noindex, follow` directive so the homepage stays the indexed portfolio entry.
+The homepage footer displays `ver.0.1 - 1.4`: `ver.0.1` opens the editorial portfolio at `/v0.1/`, and `1.4` opens `/versions/`, the complete newest-first commit history. Each entry expands to show changed files and line counts, plus the full commit message when present. The `Publish GitHub Pages` workflow regenerates the list from full Git history and deploys after project verification succeeds; it requires the Pages source to be set to GitHub Actions. The history page uses the interactive portfolio's shared styles and display preferences with no off-site commit links. A link in the editorial edition leads back to the original portfolio. The edition uses the existing project artwork, case studies, writing, r?sum? and contact destinations. Edit `v0.1/index.html` for its copy and `assets/css/portfolio-edition.css` for its presentation. It is a static page with native links and disclosures and follows the device's light or dark theme. The alternate edition carries a `noindex, follow` directive so the homepage stays the indexed portfolio entry.
 
 ## Content rules
 

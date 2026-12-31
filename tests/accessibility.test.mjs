@@ -171,6 +171,7 @@ test('public footers use natural lowercase labels without decorative arrows', ()
   const footerRule = css.match(/\.site-footer\s*\{([^}]+)\}/)[1];
   assert.doesNotMatch(footerRule, /text-transform:\s*uppercase/);
   const pages = ['../index.html', '../privacy/index.html', '../blog/index.html',
+    '../versions/index.html',
     '../blog/archive/index.html', '../blog/carrom-karrom/index.html',
     '../blog/2048-ux-case-study/index.html', '../blog/nakka/index.html',
     '../blog/2048-dark-mode/index.html', '../blog/nepali-festive-counter/index.html',
@@ -183,6 +184,7 @@ test('public footers use natural lowercase labels without decorative arrows', ()
   }
   assert.match(html, />designed & built with intention</);
   assert.match(html, />privacy & policy</);
+  assert.match(html, /<a href="\/v0\.1\/" aria-label="Editorial portfolio version 0\.1">ver\.0\.1<\/a> - <a href="\/versions\/" aria-label="Website change history version 1\.4">1\.4<\/a>/);
   assert.match(html, />Projects &amp; opportunities</);
   assert.match(html, />back to top</);
 });

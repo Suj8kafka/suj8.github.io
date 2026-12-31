@@ -4,7 +4,7 @@ Read only for release preparation or authorized live work. [Task index](../READM
 
 ## Release boundaries
 
-GitHub Pages serves static source directly; there is no application build. Pushing a reviewed commit to the publishing branch and activating a Worker are separate operations. Obtain authorization before publication, remote database migrations, live Firebase changes, owner-access changes or DNS edits. Authorization for one service does not imply authorization for all services.
+GitHub Pages currently serves static source directly from its publishing branch. The `Publish GitHub Pages` workflow prepares a full-history build and deployment, but it does not become active until the repository's Pages source is switched to **GitHub Actions**. That setting change switches the publishing model; obtain explicit authorization before changing it or deploying. After the switch, successful verification of pushes to `master` triggers the workflow; it can also be run manually on `master`. Pushing a reviewed commit and activating a Worker remain separate operations. Authorization for one service does not imply authorization for all services.
 
 Before a release: inspect the working tree, scope the diff, run relevant/full Node tests, check generated assets and cache versions, and prepare a concrete reviewable change. Preserve unrelated files, `CNAME` and the GitHub Pages origin. Never include the untracked source checkout or credentials incidentally. After an authorized push, record its commit; check Pages completion and public responses before calling the release live.
 

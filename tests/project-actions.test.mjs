@@ -11,9 +11,12 @@ const actions = new Map([...html.matchAll(/(<a\b[^>]*data-cta-id="[^"]+"[^>]*>)(
 
 test('the homepage footer opens the editorial edition and its local links resolve', () => {
   const footer = html.match(/<footer\b[^>]*portfolio-footer[\s\S]*?<\/footer>/)[0];
-  const versionLink = footer.match(/(<a\b[^>]*href="\/v0\.1\/"[^>]*>)ver:0\.1<\/a>/);
-  assert.ok(versionLink, 'The footer should expose a native version link');
-  assert.equal(attributes(versionLink[1]).target, undefined);
+  const versionLinks = footer.match(/ver\.0\.1<\/a>\s*-\s*(<a\b[^>]*href="\/versions\/"[^>]*>)1\.4<\/a>/);
+  assert.ok(versionLinks, 'The footer should expose the 1.4 history link beside version 0.1');
+  assert.equal(attributes(versionLinks[1]).target, undefined);
+  const editionLink = footer.match(/(<a\b[^>]*href="\/v0\.1\/"[^>]*>)ver\.0\.1<\/a>/);
+  assert.ok(editionLink, 'The 0.1 link should still open the editorial edition');
+  assert.equal(attributes(editionLink[1]).target, undefined);
 
   const page = readFileSync(new URL('../v0.1/index.html', import.meta.url), 'utf8');
   assert.match(page, /<header\b[\s\S]*?<a\b[^>]*href="\/"[^>]*>Original portfolio<\/a>/);
@@ -27,6 +30,13 @@ test('the homepage footer opens the editorial edition and its local links resolv
       assert.ok(existsSync(new URL(`..${file}`, import.meta.url)), destination);
     }
   }
+
+  const history = readFileSync(new URL('../versions/index.html', import.meta.url), 'utf8');
+  assert.match(history, /<details class="commit-details">\s*<summary/);
+  assert.match(history, /class="commit-files"/);
+  assert.equal([...history.matchAll(/<details class="commit-details">/g)].length,
+    [...history.matchAll(/class="commit-row"/g)].length);
+  assert.doesNotMatch(history, /href="[^"]*github\.com/i);
 });
 
 test('experience puts current work first and records Aama Cure as completed employment', () => {
